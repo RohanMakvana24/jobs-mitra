@@ -1,0 +1,3 @@
+# Migration guide
+
+Inspect the target database name, existing tables, migration status, and records before `php artisan migrate`. Never run `migrate:fresh`, `db:wipe`, or `DROP DATABASE` against an existing user database. The only `migrate:fresh` used in this phase targeted a newly initialized isolated `jobsmitra_phase02_test` instance. Migration files are dependency ordered. Use a new corrective migration for schema changes after deployment. The engagement migration was rolled back and reapplied on the isolated disposable database; no rollback ran against a user database. MySQL 8 integration remains to be checked on a configured instance.

@@ -1,0 +1,36 @@
+# Domain ER diagrams
+
+```mermaid
+erDiagram
+  ORGANIZATIONS ||--o{ RECRUITMENTS : owns
+  RECRUITMENTS ||--o{ RECRUITMENT_POSTS : contains
+  RECRUITMENTS ||--o{ RECRUITMENT_UPDATES : records
+  RECRUITMENTS ||--o{ RECRUITMENT_IMPORTANT_DATES : tracks
+  RECRUITMENTS ||--o{ RECRUITMENT_REVISIONS : preserves
+  RECRUITMENTS ||--o{ RECRUITMENT_IDENTIFIERS : identifies
+  SOURCES ||--o{ RECRUITMENT_SOURCE_LINKS : discovers
+  RECRUITMENTS ||--o{ RECRUITMENT_SOURCE_LINKS : referenced_by
+```
+
+```mermaid
+erDiagram
+  USERS ||--o| STUDENT_PROFILES : has
+  STUDENT_PROFILES ||--o{ STUDENT_EDUCATIONS : records
+  USERS ||--o{ RECRUITMENT_WATCHLISTS : follows
+  RECRUITMENTS ||--o{ RECRUITMENT_WATCHLISTS : watched_by
+  USERS ||--o{ STUDENT_APPLICATIONS : tracks
+  USERS ||--o{ NOTIFICATIONS : receives
+  NOTIFICATIONS ||--o{ NOTIFICATION_DELIVERIES : sends
+```
+
+```mermaid
+erDiagram
+  SOURCES ||--o{ CRAWL_RUNS : starts
+  CRAWL_RUNS ||--o{ CRAWL_TASKS : contains
+  CRAWL_RUNS ||--o{ DISCOVERED_ITEMS : finds
+  DISCOVERED_ITEMS ||--o{ EXTRACTION_JOBS : processes
+  EXTRACTION_JOBS ||--o{ EXTRACTION_ATTEMPTS : attempts
+  EXTRACTION_ATTEMPTS ||--o{ EXTRACTED_RECORDS : yields
+  EXTRACTED_RECORDS ||--o{ VERIFICATION_DECISIONS : reviewed_by
+  RECRUITMENTS ||--o{ OUTBOX_EVENTS : emits
+```

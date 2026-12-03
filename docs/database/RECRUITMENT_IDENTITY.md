@@ -1,0 +1,3 @@
+# Recruitment identity
+
+`public_id` is generated once as a ULID and `slug` is immutable in the Recruitment model. The canonical URL should use both so a title change never changes the page. Old slugs can redirect through `recruitment_slug_redirects`. Identity records scope normalized values by organization, recruitment year, and identifier type; advertisement numbers can recur in a different cycle or organization. Source URLs and titles are evidence, not unique identity. Duplicate candidates require review; no fuzzy merge runs in Phase 02. Future ingestion must use a transaction and check scoped identifiers before inserting.

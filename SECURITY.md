@@ -1,0 +1,3 @@
+# Security standards
+
+No hardcoded secrets; use ignored local `.env` files. Validate requests and source data, use parameterized Eloquent queries, CORS allowlists, CSRF protection where applicable, rate limits, and future role-based authorization. Internal ingestion APIs will require service authentication and must never be public. Treat HTML, PDFs, and AI output as untrusted. Future crawling needs SSRF protection, access permission review, resource limits, prompt injection defenses, and no CAPTCHA or paywall bypass. Validate uploads, redact sensitive logs and audit records, back up MySQL, rotate secrets, review dependencies, and define retention policies before production. These future controls are documented, not claimed as implemented.

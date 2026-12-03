@@ -1,0 +1,164 @@
+@import 'tailwindcss';
+:root {
+  --color-primary: #232c3b;
+  --color-primary-hover: #151c28;
+  --color-background: #f5f6f7;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #eaedf0;
+  --color-border: #e0e1e3;
+  --color-logo: #151515;
+  --color-text-primary: #232c3b;
+  --color-text-secondary: #525c6b;
+  --color-text-muted: #6b7280;
+  --color-foreground: var(--color-text-primary);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-text-primary);
+  --color-primary-foreground: var(--color-surface);
+  --color-secondary: var(--color-surface-secondary);
+  --color-secondary-foreground: var(--color-text-primary);
+  --color-muted: var(--color-surface-secondary);
+  --color-muted-foreground: var(--color-text-secondary);
+  --color-accent: var(--color-surface-secondary);
+  --color-input: #818997;
+  --color-ring: #315b94;
+  --color-overlay: rgb(21 28 40 / 45%);
+  --color-disabled: var(--color-surface-secondary);
+  --color-destructive: #b91c1c;
+  --color-success: #166534;
+  --color-success-surface: #dcfce7;
+  --color-warning: #92400e;
+  --color-warning-surface: #fef3c7;
+  --color-error: var(--color-destructive);
+  --color-error-surface: #fee2e2;
+  --color-information: #1d4ed8;
+  --color-information-surface: #dbeafe;
+  --color-neutral: var(--color-text-secondary);
+  --color-neutral-surface: var(--color-surface-secondary);
+  --color-upcoming: #6d28d9;
+  --color-upcoming-surface: #ede9fe;
+  --radius-control: 0.625rem;
+  --radius-panel: 1rem;
+  --layout-content: 72rem;
+  --layout-form: 32rem;
+  --layout-gutter: clamp(1rem, 3vw, 2rem);
+  --type-heading: clamp(1.875rem, 4vw, 3rem);
+  --type-body: 1rem;
+  --shadow-panel: 0 1px 3px rgb(21 28 40 / 7%);
+  --shadow-overlay: 0 16px 48px rgb(21 28 40 / 18%);
+}
+body {
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: 'Noto Sans Gujarati', system-ui, sans-serif;
+  font-size: var(--type-body);
+  line-height: 1.55;
+}
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 3px;
+}
+dialog::backdrop {
+  background: var(--color-overlay);
+}
+.jm-control {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-input);
+  border-radius: var(--radius-control);
+  padding: 0.5rem 0.75rem;
+  background: var(--color-surface);
+}
+.jm-control[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+.jm-control:disabled {
+  background: var(--color-disabled);
+}
+.jm-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+.jm-button:disabled {
+  cursor: not-allowed;
+  background: var(--color-disabled);
+  color: var(--color-text-secondary);
+}
+.jm-primary {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+.jm-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+.jm-secondary {
+  background: var(--color-secondary);
+  color: var(--color-secondary-foreground);
+}
+.jm-outline {
+  border-color: var(--color-input);
+}
+.jm-ghost:hover,
+.jm-outline:hover {
+  background: var(--color-accent);
+}
+.jm-destructive {
+  background: var(--color-destructive);
+  color: var(--color-primary-foreground);
+}
+.jm-text {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.jm-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-card);
+  box-shadow: var(--shadow-panel);
+}
+.jm-badge {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.jm-success {
+  color: var(--color-success);
+  background: var(--color-success-surface);
+}
+.jm-warning {
+  color: var(--color-warning);
+  background: var(--color-warning-surface);
+}
+.jm-error {
+  color: var(--color-error);
+  background: var(--color-error-surface);
+}
+.jm-information {
+  color: var(--color-information);
+  background: var(--color-information-surface);
+}
+.jm-neutral {
+  color: var(--color-neutral);
+  background: var(--color-neutral-surface);
+}
+.jm-upcoming {
+  color: var(--color-upcoming);
+  background: var(--color-upcoming-surface);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jm-button {
+    transition: none;
+  }
+  .jm-skeleton {
+    animation: none;
+  }
+}
