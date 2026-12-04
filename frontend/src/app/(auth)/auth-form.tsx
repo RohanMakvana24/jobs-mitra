@@ -1,9 +1,21 @@
 'use client';
 
 import Link from 'next/link';
-import { Button, Card, Input } from '@/components/ui';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, type SubmitEvent } from 'react';
+import { useState, type ReactNode, type SubmitEvent } from 'react';
+import { EyeIcon, EyeOffIcon } from 'lucide-react';
+import Login, {
+  AuthShell,
+  Button,
+  Checkbox,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from '@/components/ui/shadcn-studio-login-page-01';
 
 const labels: Record<string, string> = {
   login: 'Student login',
@@ -14,6 +26,77 @@ const labels: Record<string, string> = {
   'verify-email': 'Verify your email',
 };
 
+const descriptions: Record<string, string> = {
+  login: 'Sign in to see your saved jobs and alerts.',
+  register: 'Create an account to follow recruitments.',
+  'admin/login': 'Sign in to manage JobsMitra content.',
+  'forgot-password': 'We will email you a link to reset your password.',
+  'reset-password': 'Choose a new password for your account.',
+  'verify-email': 'Check your inbox for the verification link.',
+};
+
+const submitLabels: Record<string, string> = {
+  register: 'Create account',
+  'forgot-password': 'Send reset link',
+  'reset-password': 'Reset password',
+  'verify-email': 'Resend verification email',
+};
+
+function PasswordField({
+  id,
+  name,
+  label,
+  autoComplete,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  autoComplete: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <Field className='gap-2'>
+      <FieldLabel htmlFor={id} className='leading-5'>
+        {label}
+      </FieldLabel>
+      <InputGroup>
+        <InputGroupInput
+          id={id}
+          name={name}
+          type={visible ? 'text' : 'password'}
+          autoComplete={autoComplete}
+          required
+          placeholder='••••••••••••••••'
+        />
+        <InputGroupAddon align='inline-end' className='pr-1.5'>
+          <Button
+            type='button'
+            variant='ghost'
+            size='icon'
+            aria-pressed={visible}
+            onClick={() => setVisible((current) => !current)}
+            className='text-muted-foreground rounded-l-none hover:bg-transparent'
+          >
+            {visible ? <EyeOffIcon aria-hidden='true' /> : <EyeIcon aria-hidden='true' />}
+            <span className='sr-only'>{visible ? 'Hide password' : 'Show password'}</span>
+          </Button>
+        </InputGroupAddon>
+      </InputGroup>
+    </Field>
+  );
+}
+
+const accountLinks = (
+  <nav
+    aria-label='Account options'
+    className='mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground underline underline-offset-4'
+  >
+    <Link href='/login'>Login</Link>
+    <Link href='/register'>Register</Link>
+    <Link href='/forgot-password'>Forgot password</Link>
+  </nav>
+);
+
 export default function AuthForm({ mode }: { mode: string }) {
   const router = useRouter();
   const query = useSearchParams();
@@ -23,15 +106,9 @@ export default function AuthForm({ mode }: { mode: string }) {
   const reset = mode === 'reset-password';
   const verify = mode === 'verify-email';
   const login = mode === 'login' || mode === 'admin/login';
+  const admin = mode === 'admin/login';
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    const data: Record<string, string | boolean> = Object.fromEntries(
-      [...fields.entries()].map(([key, value]) => [key, String(value)]),
-    );
-    if (mode === 'login') data.remember = fields.has('remember');
-    if (reset) data.token = query.get('token') ?? '';
+  async function send(data: Record<string, string | boolean>) {
     setPending(true);
     setMessage('');
     try {
@@ -58,7 +135,7 @@ export default function AuthForm({ mode }: { mode: string }) {
       }
       if (login)
         router.replace(
-          mode === 'admin/login'
+          admin
             ? '/admin'
             : body.data.email_verified
               ? '/dashboard'
@@ -73,85 +150,122 @@ export default function AuthForm({ mode }: { mode: string }) {
     }
   }
 
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const data: Record<string, string | boolean> = Object.fromEntries(
+      [...fields.entries()].map(([key, value]) => [key, String(value)]),
+    );
+    if (reset) data.token = query.get('token') ?? '';
+    await send(data);
+  }
+
+  const status: ReactNode = message ? (
+    <p role='status' className='mt-4 rounded-lg bg-muted p-3 text-sm text-foreground'>
+      {message}
+    </p>
+  ) : undefined;
+
+  if (login) {
+    return (
+      <Login
+        brandName='JobsMitra'
+        title={labels[mode]}
+        description={descriptions[mode]}
+        submitLabel='Sign in'
+        quickLogins={[
+          {
+            label: admin ? 'Student login' : 'Admin login',
+            onClick: () => router.push(admin ? '/login' : '/admin/login'),
+          },
+        ]}
+        forgotPasswordHref={admin ? undefined : '/forgot-password'}
+        signUpHref={admin ? undefined : '/register'}
+        onSubmit={(values) =>
+          void send({
+            email: values.email,
+            password: values.password,
+            remember: values.rememberMe,
+          })
+        }
+        pending={pending}
+        status={status}
+        footer={admin ? undefined : accountLinks}
+      />
+    );
+  }
+
   return (
-    <main className="mx-auto grid min-h-dvh max-w-lg content-center p-4 sm:p-8">
-      <Card className="space-y-5">
-        <Link
-          href="/"
-          className="inline-block text-lg font-bold tracking-tight text-(--color-logo)"
-        >
-          JobsMitra
-        </Link>
-        <h1 className="text-3xl font-semibold tracking-tight">{labels[mode]}</h1>
-        <form
-          onSubmit={submit}
-          className="space-y-4 [&_label]:text-sm [&_label]:font-medium [&_.jm-control]:mt-1"
-        >
+    <AuthShell
+      brandName='JobsMitra'
+      title={labels[mode]}
+      description={descriptions[mode]}
+      footer={accountLinks}
+    >
+      <form onSubmit={submit}>
+        <FieldGroup className='gap-4'>
           {register && (
-            <label className="block">
-              Full name
-              <Input name="name" autoComplete="name" required />
-            </label>
+            <Field className='gap-2'>
+              <FieldLabel htmlFor='name' className='leading-5'>
+                Full name
+              </FieldLabel>
+              <Input
+                id='name'
+                name='name'
+                autoComplete='name'
+                required
+                placeholder='Enter your full name'
+              />
+            </Field>
           )}
           {!verify && (
-            <label className="block">
-              Email
+            <Field className='gap-2'>
+              <FieldLabel htmlFor='email' className='leading-5'>
+                Email address
+              </FieldLabel>
               <Input
-                name="email"
-                type="email"
+                id='email'
+                name='email'
+                type='email'
                 defaultValue={query.get('email') ?? ''}
-                autoComplete="email"
+                autoComplete='email'
                 required
+                placeholder='Enter your email address'
               />
-            </label>
-          )}
-          {(register || reset || login) && (
-            <label className="block">
-              Password
-              <Input
-                name="password"
-                type="password"
-                autoComplete={login ? 'current-password' : 'new-password'}
-                required
-              />
-            </label>
+            </Field>
           )}
           {(register || reset) && (
-            <label className="block">
-              Confirm password
-              <Input
-                name="password_confirmation"
-                type="password"
-                autoComplete="new-password"
-                required
+            <>
+              <PasswordField
+                id='password'
+                name='password'
+                label='Password'
+                autoComplete='new-password'
               />
-            </label>
+              <PasswordField
+                id='password_confirmation'
+                name='password_confirmation'
+                label='Confirm password'
+                autoComplete='new-password'
+              />
+            </>
           )}
           {register && (
-            <label className="block">
-              <input name="accept_terms" type="checkbox" required /> I accept the terms and privacy
-              policy
-            </label>
+            <Field orientation='horizontal' className='flex items-center gap-2'>
+              <Checkbox id='accept_terms' name='accept_terms' required />
+              <FieldLabel htmlFor='accept_terms' className='text-muted-foreground'>
+                I accept the terms and privacy policy
+              </FieldLabel>
+            </Field>
           )}
-          {mode === 'login' && (
-            <label className="block">
-              <input name="remember" type="checkbox" /> Remember me
-            </label>
-          )}
-          <Button type="submit" className="w-full" pending={pending}>
-            {verify ? 'Resend verification email' : labels[mode]}
-          </Button>
-        </form>
-        <p role="status">{message}</p>
-        <nav
-          aria-label="Account options"
-          className="flex flex-wrap gap-x-4 gap-y-2 text-sm underline underline-offset-4"
-        >
-          <Link href="/login">Login</Link>
-          <Link href="/register">Register</Link>
-          <Link href="/forgot-password">Forgot password</Link>
-        </nav>
-      </Card>
-    </main>
+          <Field>
+            <Button type='submit' className='w-full' disabled={pending} aria-busy={pending}>
+              {verify ? 'Resend verification email' : submitLabels[mode]}
+            </Button>
+          </Field>
+        </FieldGroup>
+      </form>
+      {status}
+    </AuthShell>
   );
 }
