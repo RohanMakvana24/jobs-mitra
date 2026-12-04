@@ -62,7 +62,6 @@ class MasterDataSeeder extends Seeder
         foreach (['GPSC', 'GSSSB', 'GPSSB', 'Gujarat Police', 'Gujarat High Court', 'State Examination Board'] as $name) {
             $slug = Str::slug($name);
             DB::table('organizations')->insertOrIgnore(['slug' => $slug, 'name_en' => $name, 'updated_at' => $now, 'created_at' => $now]);
-            DB::table('sources')->insertOrIgnore(['slug' => $slug, 'organization_id' => DB::table('organizations')->where('slug', $slug)->value('id'), 'name' => $name, 'base_url' => 'https://example.invalid/source-review-required', 'source_type' => 'official', 'verification_status' => 'unreviewed', 'permission_status' => 'unreviewed', 'is_enabled' => false, 'updated_at' => $now, 'created_at' => $now]);
         }
         $this->call(SourceRegistrySeeder::class);
     }

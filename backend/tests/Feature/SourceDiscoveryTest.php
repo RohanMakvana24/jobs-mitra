@@ -17,7 +17,10 @@ class SourceDiscoveryTest extends TestCase
             'session.driver' => 'array', 'cache.limiter' => 'array']);
         Artisan::call('migrate');
         $this->seed(MasterDataSeeder::class);
-        $source = DB::table('sources')->where('slug', 'ojas')->value('id');
+        $source = DB::table('sources')->insertGetId([
+            'slug' => 'ojas', 'name' => 'OJAS', 'base_url' => 'https://ojas.gujarat.gov.in/',
+            'source_type' => 'official', 'created_at' => now(), 'updated_at' => now(),
+        ]);
         $path = "/api/v1/admin/sources/$source/discoveries";
         $this->getJson($path)->assertUnauthorized();
         $admin = User::factory()->create();
