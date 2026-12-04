@@ -14,9 +14,12 @@ final class SourcePruner
         'discovered_items',
         'document_source_links',
         'historical_backfill_runs',
+        'qualification_aliases',
         'recruitment_source_links',
+        'source_configuration_revisions',
         'source_crawl_configs',
         'source_endpoints',
+        'source_permission_reviews',
         'source_sync_states',
         'verification_evidence',
     ];
@@ -33,6 +36,12 @@ final class SourcePruner
         }
 
         return DB::transaction(function () use ($keepSlugs, $backupDir) {
+            $knownSlugs = DB::table('sources')->whereIn('slug', $keepSlugs)->pluck('slug')->all();
+            $missing = array_values(array_diff($keepSlugs, $knownSlugs));
+            if ($missing !== []) {
+                throw new RuntimeException('Cannot prune: keep slug(s) not found: '.implode(', ', $missing).'.');
+            }
+
             $targets = DB::table('sources')->whereNotIn('slug', $keepSlugs)->orderBy('id')->get();
             $ids = $targets->pluck('id')->all();
 
