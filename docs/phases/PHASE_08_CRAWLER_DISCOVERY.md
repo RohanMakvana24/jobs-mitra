@@ -31,3 +31,11 @@ The OJAS reader can select a department on an operator-provided Playwright page,
 ### OJAS manual capture in the admin workspace
 
 The source's Discovered Items tab lists stored crawler discoveries and manual captures. An admin with source configuration permission can import a selected department's OJAS advertisement table from clipboard HTML or a saved HTML file. The import records advertisement number, title, deadline and fees as provided, deduplicates by source, department and advertisement number, and preserves snapshots when rows change. Manual captures do not create a crawl run or a public recruitment.
+
+### FreeJobAlert RSS pilot (active registry)
+
+The active registry now holds a single source, `freejobalert`, configured through `FreeJobAlertRssSeeder`. It is an `unofficial` discovery source with one enabled endpoint, `https://www.freejobalert.com/feed/`, adapter `rss`, schedule `interval`, interval `60` minutes, honest identity `JobsMitraBot/1.0`, and allowed host `www.freejobalert.com`. The endpoint is covered by `CRAWLER_PUBLIC_RSS_URLS`, so it runs without a manual permission-review record while keeping robots, exact-host and rate-limit enforcement.
+
+On 2026-12-04 the guarded `sources:prune` command removed the six previously seeded organisation sources after writing a JSON backup, and the RSS seeder created the FreeJobAlert source and endpoint. One live worker pass settled a single crawl run and stored 100 `discovered_items`, every URL on `www.freejobalert.com`, with zero crawl errors. No recruitment was created and no job was published.
+
+Continuous Celery Beat scheduling, other public sources, adversarial live redirect/DNS checks and byte-level change detection remain unverified.
