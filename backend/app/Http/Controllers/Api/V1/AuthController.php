@@ -70,6 +70,7 @@ class AuthController
 
         $request->session()->regenerate();
         $request->session()->put('password_hash_web', $request->user()->getAuthPassword());
+        $request->session()->put('auth_session_version', (int) $request->user()->auth_session_version);
         $request->user()->forceFill(['last_login_at' => now()])->save();
         $this->audit($admin ? 'auth.admin_login' : 'auth.login', $request->user());
 
@@ -150,7 +151,8 @@ class AuthController
         abort_unless($user->account_status === 'active', 403);
         Auth::guard('web')->logoutOtherDevices($data['current_password']);
         $user->forceFill(['remember_token' => Str::random(60)])->save();
-        $request->session()->regenerate();
+        $this->forgetDatabaseSessions($user, $request->session()->getId());
+        $request->session()->regenerate(true);
 
         return response()->json(['success' => true]);
     }
@@ -159,6 +161,7 @@ class AuthController
     {
         $data = $request->validate(['current_password' => ['required', 'current_password:web']]);
         Auth::guard('web')->logoutOtherDevices($data['current_password']);
+        $this->forgetDatabaseSessions($request->user());
 
         return $this->logout($request);
     }
@@ -191,6 +194,16 @@ class AuthController
         $this->sessionRows($request)->where('id', $match->id)->delete();
 
         return response()->json(['success' => true]);
+    }
+
+    private function forgetDatabaseSessions(User $user, ?string $except = null): void
+    {
+        if (config('session.driver') === 'database') {
+            DB::connection(config('session.connection'))->table(config('session.table'))
+                ->where('user_id', $user->id)
+                ->when($except !== null, fn (Builder $query) => $query->where('id', '!=', $except))
+                ->delete();
+        }
     }
 
     private function sessionRows(Request $request): Builder

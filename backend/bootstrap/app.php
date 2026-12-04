@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\RequireAdminPermission;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,7 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Reserved for future authentication middleware.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/login');
+        $middleware->alias(['admin.permission' => RequireAdminPermission::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->shouldRenderJsonWhen(fn ($request) => $request->is('api/*') || $request->expectsJson());
@@ -25,6 +28,13 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return response()->json(['success' => false, 'message' => 'Validation failed', 'errors' => $e->errors()], 422);
+        });
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['success' => false, 'message' => 'Authentication required'], 401);
+            }
+
+            return null;
         });
         $exceptions->render(function (Throwable $e, Request $request) {
             if (! $request->is('api/*')) {

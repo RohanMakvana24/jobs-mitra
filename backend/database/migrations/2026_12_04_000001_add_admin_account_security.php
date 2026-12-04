@@ -1,0 +1,30 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->unsignedInteger('auth_session_version')->default(0);
+        });
+
+        Schema::table('audit_logs', function (Blueprint $table) {
+            $table->index(['created_at', 'id'], 'audit_logs_created_id');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('audit_logs', function (Blueprint $table) {
+            $table->dropIndex('audit_logs_created_id');
+        });
+
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('auth_session_version');
+        });
+    }
+};

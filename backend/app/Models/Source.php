@@ -15,6 +15,11 @@ class Source extends Model
 
     protected $guarded = ['id'];
 
+    protected function casts(): array
+    {
+        return ['languages' => 'array', 'is_enabled' => 'boolean', 'config_version' => 'integer'];
+    }
+
     public function endpoints(): HasMany
     {
         return $this->hasMany(SourceEndpoint::class);

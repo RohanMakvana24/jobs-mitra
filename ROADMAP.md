@@ -52,6 +52,8 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Acceptance criteria: Owner design prompt implemented.
 - Implementation status: Not started.
 
+[Phase 05 implementation and verification](docs/phases/PHASE_05_ADMIN_PANEL.md)
+
 ## Phase 06: Master Data & Source Management
 
 - Objective: Manage normalized reference data.
@@ -61,6 +63,8 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Testing requirements: CRUD, validation, permission tests.
 - Acceptance criteria: Reviewable source management.
 - Implementation status: Not started.
+
+[Phase 06 implementation and verification](docs/phases/PHASE_06_MASTER_DATA_SOURCE_MANAGEMENT.md)
 
 ## Phase 07: Dynamic Recruitment Lifecycle
 
@@ -72,6 +76,8 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Acceptance criteria: One page per recruitment.
 - Implementation status: Not started.
 
+[Phase 07 implementation and verification](docs/phases/PHASE_07_RECRUITMENT_LIFECYCLE.md)
+
 ## Phase 08: Advanced Python Crawling Engine
 
 - Objective: Discover permitted source changes.
@@ -81,6 +87,8 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Testing requirements: Fixture and permission tests.
 - Acceptance criteria: No unauthorized crawling.
 - Implementation status: Not started.
+
+[Phase 08 implementation and verification](docs/phases/PHASE_08_CRAWLER_DISCOVERY.md)
 
 ## Phase 09: 9Router AI Extraction Engine
 

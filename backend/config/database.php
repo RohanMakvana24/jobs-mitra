@@ -160,6 +160,18 @@ return [
             'database' => env('REDIS_DB', '0'),
         ],
 
+        'health' => [
+            'url' => env('REDIS_URL'),
+            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'username' => env('REDIS_USERNAME'),
+            'password' => env('REDIS_PASSWORD'),
+            'port' => env('REDIS_PORT', '6379'),
+            'timeout' => 1.5,
+            'read_timeout' => 1.5,
+            'read_write_timeout' => 1.5,
+            'database' => env('REDIS_DB', '0'),
+        ],
+
         'cache' => [
             'url' => env('REDIS_URL'),
             'host' => env('REDIS_HOST', '127.0.0.1'),

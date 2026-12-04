@@ -31,7 +31,7 @@ def main() -> None:
             expect(page.get_by_text("No matching rows")).to_be_visible()
             page.goto(f"{args.url}/login")
             expect(page.get_by_role("heading", name="Student login")).to_be_visible()
-            expect(page.get_by_label("Email", exact=True)).to_be_visible()
+            expect(page.get_by_role("textbox", name="Email address")).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             if args.screenshots:
                 args.screenshots.mkdir(parents=True, exist_ok=True)

@@ -1,10 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button, EmptyState, Input } from './ui';
 
 export type TableColumn = { key: string; label: string };
 export type TableRow = { id: string; values: Record<string, string | number> };
+
+export function TableViewport({ caption, children }: { caption: string; children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
+      <table className="w-full border-collapse text-start text-sm">
+        <caption className="sr-only">{caption}</caption>
+        {children}
+      </table>
+    </div>
+  );
+}
 
 export function DataTable({
   columns,
@@ -48,56 +59,53 @@ export function DataTable({
         }}
       />
       {filtered.length ? (
-        <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
-          <table className="w-full border-collapse text-start text-sm">
-            <caption className="sr-only">{caption}</caption>
-            <thead>
-              <tr>
-                {columns.map((column) => (
-                  <th
-                    key={column.key}
-                    scope="col"
-                    className="border-b border-(--color-border) text-start"
-                    aria-sort={
-                      sort?.key === column.key
-                        ? sort.descending
-                          ? 'descending'
-                          : 'ascending'
-                        : undefined
-                    }
+        <TableViewport caption={caption}>
+          <thead>
+            <tr>
+              {columns.map((column) => (
+                <th
+                  key={column.key}
+                  scope="col"
+                  className="border-b border-(--color-border) text-start"
+                  aria-sort={
+                    sort?.key === column.key
+                      ? sort.descending
+                        ? 'descending'
+                        : 'ascending'
+                      : undefined
+                  }
+                >
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setSort({
+                        key: column.key,
+                        descending: sort?.key === column.key && !sort.descending,
+                      });
+                      setPage(0);
+                    }}
                   >
-                    <Button
-                      variant="ghost"
-                      onClick={() => {
-                        setSort({
-                          key: column.key,
-                          descending: sort?.key === column.key && !sort.descending,
-                        });
-                        setPage(0);
-                      }}
-                    >
-                      {column.label}
-                      {sort?.key === column.key && (
-                        <span aria-hidden="true">{sort.descending ? '↓' : '↑'}</span>
-                      )}
-                    </Button>
-                  </th>
+                    {column.label}
+                    {sort?.key === column.key && (
+                      <span aria-hidden="true">{sort.descending ? '↓' : '↑'}</span>
+                    )}
+                  </Button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.slice(current * 5, current * 5 + 5).map((row) => (
+              <tr key={row.id}>
+                {columns.map((column) => (
+                  <td className="border-b border-(--color-border) px-4 py-3" key={column.key}>
+                    {row.values[column.key]}
+                  </td>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {filtered.slice(current * 5, current * 5 + 5).map((row) => (
-                <tr key={row.id}>
-                  {columns.map((column) => (
-                    <td className="border-b border-(--color-border) px-4 py-3" key={column.key}>
-                      {row.values[column.key]}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </TableViewport>
       ) : (
         <EmptyState title="No matching rows" description="Try a different search." />
       )}

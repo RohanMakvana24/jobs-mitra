@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
@@ -65,5 +66,23 @@ class AuthenticationTest extends TestCase
         ];
         $this->postJson('/api/v1/auth/reset-password', $payload)->assertOk();
         $this->postJson('/api/v1/auth/reset-password', $payload)->assertUnprocessable();
+    }
+
+    public function test_logging_out_other_devices_clears_database_session_rows(): void
+    {
+        config(['session.driver' => 'database']);
+        $password = 'A private test passphrase';
+        $user = User::factory()->create(['account_status' => 'active', 'password' => $password]);
+        DB::table('sessions')->insert([
+            'id' => 'test-other-device',
+            'user_id' => $user->id,
+            'payload' => '',
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $this->actingAs($user, 'web')->postJson('/api/v1/auth/logout-other-devices', ['current_password' => $password])
+            ->assertOk();
+
+        $this->assertDatabaseMissing('sessions', ['id' => 'test-other-device']);
     }
 }
