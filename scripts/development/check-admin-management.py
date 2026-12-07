@@ -31,6 +31,7 @@ def main() -> None:
 
         page.goto(f"{args.url}/admin/login")
         page.get_by_label("Email address").fill(fixtures["admin"]["email"])
+        page.get_by_role("button", name="Continue", exact=True).click()
         page.locator("input[type=password]").fill(fixtures["admin"]["password"])
         page.get_by_role("button", name="Sign in", exact=True).click()
         expect(page).to_have_url(re.compile(r"/admin/?$"))

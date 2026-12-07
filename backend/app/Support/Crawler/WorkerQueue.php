@@ -18,6 +18,49 @@ final class WorkerQueue
 
     public function __construct(private SourceConfiguration $configuration) {}
 
+    public function enqueueDue(int $sourceId, int $actorId): array
+    {
+        return DB::transaction(function () use ($sourceId, $actorId) {
+            $source = Source::whereKey($sourceId)->lockForUpdate()->firstOrFail();
+            $now = now();
+            $queued = [];
+            $endpoints = DB::table('source_endpoints')->where('source_id', $sourceId)
+                ->where('is_enabled', true)->where('retired', false)
+                ->where(fn ($query) => $query->whereNull('next_crawl_at')->orWhere('next_crawl_at', '<=', $now))
+                ->orderBy('priority')->orderBy('id')->limit(200)->get();
+
+            foreach ($endpoints as $endpoint) {
+                if (! $this->eligible($source, $endpoint) || DB::table('crawl_tasks')
+                    ->where('source_endpoint_id', $endpoint->id)->where('configuration_version', $source->config_version)
+                    ->whereIn('status', ['pending', 'running'])->exists()) {
+                    continue;
+                }
+
+                $run = DB::table('crawl_runs')->insertGetId([
+                    'source_id' => $sourceId, 'mode' => 'manual', 'status' => 'pending',
+                    'created_at' => $now, 'updated_at' => $now,
+                ]);
+                DB::table('crawl_tasks')->insert([
+                    'crawl_run_id' => $run, 'source_endpoint_id' => $endpoint->id,
+                    'configuration_version' => $source->config_version, 'status' => 'pending',
+                    'next_retry_at' => $now, 'created_at' => $now, 'updated_at' => $now,
+                ]);
+                $queued[] = $run;
+            }
+
+            if ($queued !== []) {
+                DB::table('audit_logs')->insert([
+                    'actor_id' => $actorId, 'action' => 'crawler.source.manual',
+                    'entity_type' => 'source', 'entity_id' => $sourceId,
+                    'after_values' => json_encode(['run_ids' => $queued], JSON_THROW_ON_ERROR),
+                    'created_at' => $now, 'updated_at' => $now,
+                ]);
+            }
+
+            return $queued;
+        }, 3);
+    }
+
     public function claim(): ?array
     {
         $this->settleRevokedTasks();
@@ -188,7 +231,8 @@ final class WorkerQueue
             'started_at' => $now, 'updated_at' => $now,
         ]);
         DB::table('crawl_runs')->where('id', $run)->update(['status' => 'running', 'updated_at' => $now]);
-        if (! $active) {
+        if (! $active || (int) $active->attempts === 0) {
+            DB::table('crawl_runs')->where('id', $run)->whereNull('started_at')->update(['started_at' => $now]);
             $next = $now->copy()->addMinutes($config['interval'])->addSeconds(random_int(0, $config['jitter_seconds']));
             DB::table('source_endpoints')->where('id', $endpoint->id)->update(['next_crawl_at' => $next]);
             $this->sync($source->id, ['next_sync_at' => $next], $now);
@@ -232,7 +276,7 @@ final class WorkerQueue
             $count = 0;
             foreach ($data['items'] ?? [] as $item) {
                 $url = $this->allowedUrl($item['url'], $config['allowed_domains']);
-                if ($url !== null && $this->saveDiscovery($source->id, $task->crawl_run_id, $url, $item, $now)) {
+                if ($url !== null && $this->saveDiscovery($source->id, $task, $url, $item, $now)) {
                     $count++;
                 }
             }
@@ -243,7 +287,7 @@ final class WorkerQueue
         }, 3);
     }
 
-    private function saveDiscovery(int $source, int $run, string $url, array $item, $now): bool
+    private function saveDiscovery(int $source, object $task, string $url, array $item, $now): bool
     {
         $urlHash = hash('sha256', $url);
         $title = mb_substr(trim(strip_tags($item['title'] ?? '')), 0, 255);
@@ -252,20 +296,26 @@ final class WorkerQueue
         $fingerprint = hash('sha256', json_encode($metadata, JSON_THROW_ON_ERROR));
         $query = DB::table('discovered_items')->where('source_id', $source)->where('url_hash', $urlHash);
         $existing = $query->first();
-        if ($existing?->content_fingerprint === $fingerprint) {
-            return false;
-        }
+        $changed = $existing?->content_fingerprint !== $fingerprint;
         $values = [
-            'crawl_run_id' => $run, 'content_fingerprint' => $fingerprint, 'discovery_title' => $title,
+            'crawl_run_id' => $task->crawl_run_id, 'content_fingerprint' => $fingerprint, 'discovery_title' => $title,
             'discovery_kind' => $kind, 'updated_at' => $now,
         ];
         if ($existing) {
-            (clone $query)->update($values);
+            if ($changed) {
+                $query->update($values);
+            }
             $id = $existing->id;
         } else {
             $id = DB::table('discovered_items')->insertGetId($values + [
                 'source_id' => $source, 'url' => $url, 'url_hash' => $urlHash, 'discovered_at' => $now, 'created_at' => $now,
             ]);
+        }
+        DB::table('discovered_item_endpoints')->insertOrIgnore([
+            'discovered_item_id' => $id, 'source_endpoint_id' => $task->source_endpoint_id,
+        ]);
+        if (! $changed) {
+            return false;
         }
         DB::table('source_snapshots')->insertOrIgnore([
             'discovered_item_id' => $id, 'content_fingerprint' => $fingerprint,

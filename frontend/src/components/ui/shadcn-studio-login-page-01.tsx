@@ -8,6 +8,7 @@ import { Separator as SeparatorPrimitive } from '@base-ui/react/separator'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { CheckIcon, EyeIcon, EyeOffIcon } from 'lucide-react'
 
+import { JobsMitraMark } from '@/components/jobsmitra-mark'
 import { cn } from '@/lib/utils'
 
 /* -------------------------------------------------------------------------- */
@@ -506,7 +507,7 @@ export function AuthShell({
       <Card className='z-1 w-full gap-6 py-6 sm:max-w-lg'>
         <CardHeader className='gap-6 px-6'>
           <div className='flex items-center gap-3'>
-            <LogoMark className='size-8.5' />
+            {brandName === 'JobsMitra' ? <JobsMitraMark className='size-10' /> : <LogoMark className='size-8.5' />}
             <span className='text-xl font-bold'>{brandName}</span>
           </div>
           <div>

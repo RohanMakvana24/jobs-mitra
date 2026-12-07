@@ -25,6 +25,7 @@ class MasterDataSeeder extends Seeder
         $this->call(AdminPermissionSeeder::class);
         $this->call(PhaseSixPermissionSeeder::class);
         $this->call(RecruitmentPermissionSeeder::class);
+        $this->call(EditorialPermissionSeeder::class);
         DB::table('states')->insertOrIgnore(['slug' => 'gujarat', 'name_en' => 'Gujarat', 'name_gu' => 'ગુજરાત', 'code' => 'GJ', 'updated_at' => $now, 'created_at' => $now]);
         $stateId = DB::table('states')->where('slug', 'gujarat')->value('id');
         foreach (['Ahmedabad', 'Gandhinagar', 'Surat', 'Vadodara', 'Rajkot', 'Amreli', 'Anand', 'Arvalli', 'Banaskantha', 'Bharuch', 'Bhavnagar', 'Botad', 'Chhotaudepur', 'Dahod', 'Dang'] as $name) {

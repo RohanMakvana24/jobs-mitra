@@ -82,10 +82,11 @@ function Metrics({ metrics }: { metrics: Metric[] }) {
   return (
     <section
       aria-label="Key metrics"
-      className="grid overflow-hidden rounded-[var(--radius-panel)] border border-border bg-border shadow-(--shadow-panel) [gap:1px] min-[380px]:grid-cols-2 lg:grid-cols-4"
+      className="admin-metrics grid gap-3 min-[380px]:grid-cols-2 lg:gap-4 xl:grid-cols-4"
     >
       {metrics.map((metric) => {
         const Icon = metricsIcons[metric.label] ?? Database;
+        const lead = metric.label === 'Total Recruitments';
         const change =
           metric.value !== null && metric.previous != null && metric.previous > 0
             ? ((metric.value - metric.previous) / metric.previous) * 100
@@ -93,21 +94,46 @@ function Metrics({ metrics }: { metrics: Metric[] }) {
         const ChangeIcon = change != null && change < 0 ? ArrowDownRight : ArrowUpRight;
 
         return (
-          <div key={metric.label} className="min-w-0 bg-surface px-4 py-4 sm:px-5 sm:py-5">
+          <div
+            key={metric.label}
+            className={`relative isolate flex min-h-35 min-w-0 flex-col overflow-hidden rounded-[var(--radius-panel)] border p-4 shadow-(--shadow-panel) sm:p-5 ${
+              lead
+                ? 'border-transparent bg-[#121212] text-[#f6f6f4]'
+                : 'border-border bg-card text-text-primary'
+            }`}
+          >
+            {lead && (
+              <span
+                className="pointer-events-none absolute -end-11 -bottom-18 -z-10 size-48 rounded-full border border-white/12 shadow-[0_0_0_19px_rgb(255_255_255/.04),0_0_0_38px_rgb(255_255_255/.03)]"
+                aria-hidden="true"
+              />
+            )}
             <div className="flex min-h-8 items-start justify-between gap-2">
-              <h2 className="pt-1 text-sm leading-snug font-medium text-text-secondary">
+              <h2
+                className={`pt-0.5 text-sm leading-snug font-medium ${lead ? 'text-neutral-300' : 'text-text-secondary'}`}
+              >
                 {metric.label}
               </h2>
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-text-secondary">
+              <span
+                className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
+                  lead
+                    ? 'bg-white/12 text-neutral-100'
+                    : 'border border-border bg-surface-secondary text-primary'
+                }`}
+              >
                 <Icon size={15} aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-2 text-[2rem] leading-none font-semibold tracking-tight tabular-nums">
+            <p className="mt-2 text-4xl leading-none font-semibold tracking-[-0.055em] tabular-nums">
               {formatCount(metric.value)}
             </p>
-            <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-text-muted">
+            <p
+              className={`mt-auto flex flex-wrap items-center gap-1.5 pt-3 text-xs ${lead ? 'text-neutral-300' : 'text-text-muted'}`}
+            >
               {change !== null && change !== 0 && (
-                <span className="inline-flex items-center gap-0.5 rounded-md bg-surface-secondary px-1.5 py-0.5 font-semibold text-text-secondary">
+                <span
+                  className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-semibold ${lead ? 'bg-white/12 text-neutral-100' : 'bg-surface-secondary text-text-secondary'}`}
+                >
                   <ChangeIcon size={13} aria-hidden="true" />
                   {new Intl.NumberFormat('en-IN', {
                     maximumFractionDigits: 1,
@@ -141,7 +167,7 @@ function MonthlyChart({ rows }: { rows: DashboardData['monthly'] }) {
   return (
     <figure aria-label="Monthly recruitment counts, measured in recruitments" className="min-w-0">
       <div className="max-w-full overflow-x-auto px-1 pb-2">
-        <div className="flex min-w-max gap-2">
+        <div className="flex min-w-max gap-3 sm:gap-4">
           {rows.map((row) => {
             const label = new Intl.DateTimeFormat('en-IN', {
               month: 'short',
@@ -153,7 +179,7 @@ function MonthlyChart({ rows }: { rows: DashboardData['monthly'] }) {
                 key={row.month}
                 tabIndex={0}
                 aria-label={`${label}, ${row.count} recruitments`}
-                className="group relative flex w-13 flex-1 flex-col items-center rounded-md"
+                className="group relative flex min-w-13 flex-1 basis-0 flex-col items-center rounded-lg"
               >
                 <span
                   aria-hidden="true"
@@ -161,9 +187,9 @@ function MonthlyChart({ rows }: { rows: DashboardData['monthly'] }) {
                 >
                   {formatCount(row.count)} {row.count === 1 ? 'recruitment' : 'recruitments'}
                 </span>
-                <div className="flex h-37 w-full flex-col items-center justify-end border-b border-border bg-background p-0.5">
+                <div className="flex h-39 w-full flex-col items-center justify-end rounded-t-xl border-b border-border bg-[repeating-linear-gradient(to_top,transparent_0,transparent_calc(25%-1px),var(--color-border)_calc(25%-1px),var(--color-border)_25%)] px-2.5">
                   <div
-                    className="w-3/5 max-w-19 rounded-t-sm bg-primary motion-safe:transition-colors group-hover:bg-primary-hover group-focus-visible:bg-primary-hover"
+                    className="w-full max-w-14 rounded-t-md bg-primary motion-safe:transition-opacity group-hover:opacity-80 group-focus-visible:opacity-80"
                     style={{ height: `${(row.count / max) * 100}%` }}
                   />
                 </div>
@@ -470,15 +496,15 @@ export function Overview({
 }) {
   return (
     <div className="space-y-7">
-      <div className="flex min-w-0 flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      <div className="flex min-w-0 flex-col justify-between gap-5 border-b border-border pb-5 lg:flex-row lg:items-end">
         <div>
-          <p className="mb-1 text-xs font-semibold text-text-muted">
-            {formatDate(new Date())} <span className="font-normal">· India Standard Time</span>
+          <p className="mb-2 flex items-center gap-2 text-xs font-medium text-text-muted">
+            <CalendarClock size={15} aria-hidden="true" /> {formatDate(new Date())} · IST
           </p>
-          <h1 className="text-[2rem] leading-tight font-semibold tracking-tight sm:text-[2.375rem]">
+          <h1 className="text-4xl leading-none font-semibold tracking-[-0.06em] sm:text-5xl">
             Overview
           </h1>
-          <p className="mt-1 text-sm text-text-secondary">
+          <p className="mt-2 text-sm text-text-secondary">
             Welcome, <span className="font-semibold text-primary">{name}</span>.
           </p>
         </div>
@@ -503,7 +529,7 @@ export function Overview({
           </p>
         </div>
         <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-          <Card className="min-w-0">
+          <Card className="admin-volume min-w-0">
             <PanelHeader
               title="Recruitment volume"
               subtitle="Monthly distribution over the selected period"

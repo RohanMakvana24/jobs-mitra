@@ -127,7 +127,7 @@ Future processing pipeline:
 3. Extract HTML or PDF content.
 4. Calculate content fingerprints.
 5. Skip unchanged content.
-6. Process information through 9Router when necessary.
+6. Process approved public notice evidence with OpenRouter free models when necessary.
 7. Validate structured JSON.
 8. Identify recruitment and document types.
 9. Verify official references.

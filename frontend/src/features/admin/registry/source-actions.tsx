@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Alert, Button, Card } from '@/components/ui';
@@ -38,6 +39,8 @@ export function SourceActions({
   const [validation, setValidation] = useState<Validation>();
   const [diagnostic, setDiagnostic] = useState<Diagnostic>();
   const [busy, setBusy] = useState(false);
+  const [crawlBusy, setCrawlBusy] = useState(false);
+  const [crawlQueued, setCrawlQueued] = useState<number>();
   const [error, setError] = useState('');
   const [state, setState] = useState('');
   const [duplicate, setDuplicate] = useState(source.slug + '-copy');
@@ -58,15 +61,31 @@ export function SourceActions({
     }
   }
 
+  async function runCrawl() {
+    setCrawlBusy(true);
+    setCrawlQueued(undefined);
+    setError('');
+    try {
+      const { data } = await adminRequest<{ queued: number }>(endpoint + '/crawl', 'POST');
+      setCrawlQueued(data.queued);
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'Could not queue the crawl.');
+    } finally {
+      setCrawlBusy(false);
+    }
+  }
+
   return (
     <Card className="space-y-4">
       <div>
         <h2 className="text-lg font-semibold">Configuration actions</h2>
-        <p className="mt-1 text-sm text-text-secondary">
-          Crawling remains disabled during Phase 06.
-        </p>
       </div>
       <div className="flex flex-wrap gap-2">
+        {can('activate') && source.is_enabled && source.operational_status === 'enabled' && (
+          <Button pending={crawlBusy} onClick={runCrawl}>
+            Run crawl now
+          </Button>
+        )}
         {can('validate') && (
           <Button variant="outline" pending={busy} onClick={validate}>
             Validate configuration
@@ -149,6 +168,16 @@ export function SourceActions({
           />
         )}
       </div>
+      {crawlQueued !== undefined && (
+        <Alert tone={crawlQueued > 0 ? 'success' : 'warning'}>
+          {crawlQueued > 0
+            ? `${crawlQueued} crawl runs queued. The worker will pick them up.`
+            : 'No eligible endpoints are due. Check Crawl Runs for work already queued.'}{' '}
+          <Link href="/admin/automation/crawl-runs" className="underline">
+            View Crawl Runs
+          </Link>
+        </Alert>
+      )}
       {error && <Alert tone="error">{error}</Alert>}
       {state && <Alert tone="success">{state}</Alert>}
       {validation && (

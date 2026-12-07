@@ -11,7 +11,7 @@
 - JobsMitra targets **Gujarat government recruitment**. Use **FreeJobAlert as the only initial discovery source**. No guarantee that it covers every Gujarat vacancy.
 - The target is FreeJobAlert's [Gujarat Government Jobs page](https://www.freejobalert.com/gujarat-government-jobs/). It is a web listing, not the configured RSS feed. Its `/feed/` URL returned 404 when checked.
 - The public site should organize updates by category: jobs, exam timetable, syllabus and previous papers, call letters, answer keys, results, merit lists, and cutoffs. Each update should link to **one permanent page per recruitment**. Verify deadlines and apply links against official notices before publishing.
-- Keep the existing Next.js, Laravel/MySQL/Redis, and Python/Celery stack. No Docker; if AI extraction is implemented in a later approved phase, use 9Router only. Reply to the owner in Gujarati written in English letters.
+- Keep the existing Next.js, Laravel/MySQL/Redis, and Python/Celery stack. No Docker; if AI extraction is implemented in a later approved phase, use OpenRouter free models only. Reply to the owner in Gujarati written in English letters.
 
 ## What was verified on the previous PC
 

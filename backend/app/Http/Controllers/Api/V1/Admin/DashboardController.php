@@ -144,7 +144,7 @@ class DashboardController
     {
         $stages = [
             'Source Discovery' => null, 'Python Crawler' => 'crawl_tasks', 'Content Change Detection' => null,
-            'HTML / PDF Extraction' => 'extraction_attempts', '9Router AI Processing' => null,
+            'HTML / PDF Extraction' => 'extraction_attempts', 'OpenRouter AI Processing' => null,
             'Data Validation' => null, 'Official Verification' => 'extracted_records', 'Recruitment Matching' => null,
             'Create / Update / Skip' => null, 'Automatic Publishing' => null, 'User Notifications' => null,
         ];

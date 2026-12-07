@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Models\Recruitment;
 use App\Support\AdminAudit;
+use App\Support\Publishing\PublishUpdate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -180,7 +181,17 @@ class RecruitmentController extends ManagementController
     public function addChild(Request $request, string $id, string $section)
     {
         $rules = match ($section) {
-            'posts' => ['title' => 'required|string|max:255', 'advertised_vacancies' => 'nullable|integer|between:0,1000000', 'salary_min' => 'nullable|numeric|min:0|max:9999999999', 'salary_max' => 'nullable|numeric|min:0|max:9999999999|gte:salary_min'],
+            'posts' => ['title' => 'required|string|max:255', 'advertised_vacancies' => 'nullable|integer|between:0,1000000', 'salary_min' => 'nullable|numeric|min:0|max:9999999999', 'salary_max' => 'nullable|numeric|min:0|max:9999999999|gte:salary_min',
+                'minimum_age' => 'nullable|integer|between:0,120',
+                'maximum_age' => 'nullable|integer|between:0,120|gte:minimum_age',
+                'age_cutoff_date' => 'nullable|date_format:Y-m-d|required_with:minimum_age,maximum_age',
+                'experience_months' => 'nullable|integer|between:0,1200',
+                'additional_requirements' => 'nullable|string|max:3000',
+                'qualification_id' => 'nullable|integer|exists:qualifications,id|required_with:minimum_marks',
+                'job_category_id' => 'nullable|integer|exists:job_categories,id',
+                'district_id' => 'nullable|integer|exists:districts,id',
+                'minimum_marks' => 'nullable|numeric|between:0,100',
+            ],
             'dates' => ['title' => 'required|string|max:255', 'event_type' => 'required|alpha_dash|max:48', 'start_date' => 'nullable|date_format:Y-m-d|required_without:end_date', 'end_date' => 'nullable|date_format:Y-m-d|after_or_equal:start_date'],
             'updates' => ['title' => 'required|string|max:255', 'update_type' => 'required|alpha_dash|max:48', 'summary' => 'nullable|string|max:12000'],
         };
@@ -206,9 +217,25 @@ class RecruitmentController extends ManagementController
                     return $this->result($existing);
                 }
             }
+            $qualification = $data['qualification_id'] ?? null;
+            $marks = $data['minimum_marks'] ?? null;
+            $district = $data['district_id'] ?? null;
+            unset($data['qualification_id'], $data['minimum_marks'], $data['district_id']);
             $child = DB::table($table)->insertGetId($data + [
                 'recruitment_id' => $record->id, 'created_at' => $now, 'updated_at' => $now,
             ]);
+            if ($section === 'posts' && $qualification !== null) {
+                DB::table('recruitment_post_qualifications')->insert([
+                    'recruitment_post_id' => $child, 'qualification_id' => $qualification, 'minimum_marks' => $marks,
+                    'created_at' => $now, 'updated_at' => $now,
+                ]);
+            }
+            if ($section === 'posts' && $district !== null) {
+                DB::table('recruitment_post_locations')->insert([
+                    'recruitment_post_id' => $child, 'district_id' => $district,
+                    'created_at' => $now, 'updated_at' => $now,
+                ]);
+            }
             $this->record($request, $record, $section.'.created', []);
 
             return $this->result(DB::table($table)->where('id', $child)->first(), 201);
@@ -249,36 +276,14 @@ class RecruitmentController extends ManagementController
         }, 3);
     }
 
-    public function publishUpdate(Request $request, string $id, int $updateId)
+    public function publishUpdate(Request $request, string $id, int $updateId, PublishUpdate $publisher)
     {
         $input = $request->validate(['evidence_url' => 'required|url:https|max:2048']);
 
-        return DB::transaction(function () use ($request, $id, $updateId, $input) {
+        return DB::transaction(function () use ($request, $id, $updateId, $input, $publisher) {
             $record = $this->query($id)->lockForUpdate()->firstOrFail();
-            $updates = DB::table('recruitment_updates')->where('recruitment_id', $record->id)->where('id', $updateId);
-            $update = $updates->first();
-            abort_unless($update, 404);
-            abort_unless($record->publication_status === 'published' && $record->verification_status === 'verified', 409);
-            if ($update->publication_status === 'published') {
-                return $this->result($update);
-            }
-            $now = now();
-            $changes = json_decode($update->changes ?? '{}', true, flags: JSON_THROW_ON_ERROR);
-            $changes['evidence_url'] = $input['evidence_url'];
-            (clone $updates)->update([
-                'publication_status' => 'published', 'verification_status' => 'verified',
-                'verified_at' => $now, 'published_at' => $now, 'updated_at' => $now,
-                'changes' => json_encode($changes, JSON_THROW_ON_ERROR),
-            ]);
-            DB::table('recruitment_timeline_events')->insert([
-                'recruitment_id' => $record->id, 'recruitment_update_id' => $updateId,
-                'event_type' => $update->update_type, 'title' => $update->title,
-                'event_at' => $now, 'precision' => 'datetime', 'created_at' => $now, 'updated_at' => $now,
-            ]);
-            $record->update(['last_material_update_at' => $now]);
-            $this->record($request, $record, 'update.published', []);
 
-            return $this->result($updates->first());
+            return $this->result($publisher->publish($record, $updateId, $input['evidence_url'], $request->user()->id));
         }, 3);
     }
 
@@ -292,6 +297,8 @@ class RecruitmentController extends ManagementController
             'application_start_date' => 'nullable|date_format:Y-m-d',
             'application_deadline' => 'nullable|date_format:Y-m-d',
             'official_notification_url' => 'nullable|url:https|max:2048',
+            'official_application_url' => 'nullable|url:https|max:2048',
+            'official_publication_date' => 'nullable|date_format:Y-m-d',
             ...($create ? [
                 'organization_id' => 'required|integer|exists:organizations,id',
                 'recruitment_year' => 'required|integer|between:1900,2100',

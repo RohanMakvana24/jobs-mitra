@@ -29,7 +29,7 @@ class SystemHealthController
             $this->probe('Redis', fn () => Redis::connection('health')->ping() !== false),
         ];
 
-        foreach (['Python crawler', 'Celery workers', 'Celery Beat', '9Router'] as $service) {
+        foreach (['Python crawler', 'Celery workers', 'Celery Beat', 'OpenRouter'] as $service) {
             $services[] = ['name' => $service, 'status' => 'Not Checked', 'checked_at' => null, 'response_ms' => null];
         }
 

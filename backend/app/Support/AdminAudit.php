@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class AdminAudit
 {
-    public static function record(int $actor, string $action, string $entity, int $id, ?array $before, ?array $after): void
+    public static function record(?int $actor, string $action, string $entity, int $id, ?array $before, ?array $after): void
     {
         DB::table('audit_logs')->insert([
             'actor_id' => $actor,

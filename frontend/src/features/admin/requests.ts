@@ -38,7 +38,9 @@ export async function adminRequest<T>(
     body: data === undefined ? undefined : JSON.stringify(data),
   });
   if (response.status === 401 || response.status === 419) {
-    window.location.assign(new URL('/admin/login', window.location.origin));
+    window.location.assign(
+      new URL(path.startsWith('student/') ? '/login' : '/admin/login', window.location.origin),
+    );
     throw new Error('Sign in again to continue.');
   }
 

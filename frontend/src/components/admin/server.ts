@@ -9,6 +9,7 @@ export type Administrator = {
   name: string;
   email: string;
   admin_access: boolean;
+  super_admin?: boolean;
   email_verified: boolean;
 };
 

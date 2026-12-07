@@ -11,16 +11,18 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Command,
-  LayoutGrid,
   LogOut,
   Menu,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
   Shield,
+  Sun,
   UserRound,
   X,
 } from 'lucide-react';
+import { JobsMitraMark } from '@/components/jobsmitra-mark';
 import { canView, groups, matchPage } from './navigation';
 import type { Administrator } from './server';
 import { CommandPalette } from './command-palette';
@@ -43,12 +45,27 @@ function sidebarCollapsed() {
   }
 }
 
+function subscribeToTheme(callback: () => void) {
+  window.addEventListener('jobsmitra:admin-theme', callback);
+  window.addEventListener('storage', callback);
+  return () => {
+    window.removeEventListener('jobsmitra:admin-theme', callback);
+    window.removeEventListener('storage', callback);
+  };
+}
+
+function darkTheme() {
+  try {
+    return localStorage.getItem('jobsmitra:admin-theme') === 'dark';
+  } catch {
+    return false;
+  }
+}
+
 function Brand({ collapsed = false }: { collapsed?: boolean }) {
   return (
     <Link href="/admin" aria-label="JobsMitra overview" className="flex min-w-0 items-center gap-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-surface">
-        <LayoutGrid size={18} aria-hidden="true" />
-      </span>
+      <JobsMitraMark className="size-10 shrink-0" />
       {!collapsed && (
         <span className="text-lg leading-none font-bold tracking-tight text-logo">
           JobsMitra
@@ -64,11 +81,13 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
 function Navigation({
   path,
   permissions,
+  superAdmin,
   collapsed = false,
   onNavigate,
 }: {
   path: string;
   permissions: string[];
+  superAdmin: boolean;
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
@@ -79,11 +98,11 @@ function Navigation({
 
   return (
     <nav
-      className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4"
+      className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4 [scrollbar-width:thin]"
       aria-label="Admin navigation"
     >
       {groups.map((group, index) => {
-        const allowed = group.pages.filter((page) => canView(page, permissions));
+        const allowed = group.pages.filter((page) => canView(page, permissions, superAdmin));
         if (!allowed.length) return null;
 
         const Icon = group.icon;
@@ -109,7 +128,7 @@ function Navigation({
                     }}
                     prefetch={false}
                     aria-current={selected ? 'page' : undefined}
-                    className={`flex min-h-9 items-center rounded-md px-3 text-[13px] leading-tight ${selected ? 'bg-surface-secondary font-bold text-primary' : 'text-text-secondary hover:bg-surface-secondary/75'}`}
+                    className={`flex min-h-9 items-center rounded-md px-3 text-[13px] leading-tight ${selected ? 'admin-nav-current bg-surface-secondary font-bold text-primary' : 'text-text-secondary hover:bg-surface-secondary/75'}`}
                   >
                     {page.label}
                   </Link>
@@ -131,7 +150,7 @@ function Navigation({
               onClick={
                 collapsed ? undefined : () => setToggle({ path, group: open ? null : group.label })
               }
-              className={`flex min-h-11 w-full items-center rounded-[var(--radius-control)] text-start text-[13px] leading-tight font-semibold transition-colors motion-reduce:transition-none ${collapsed ? 'justify-center' : 'gap-3 px-3'} ${active ? 'bg-surface-secondary text-primary' : 'text-text-secondary hover:bg-surface-secondary/75'}`}
+              className={`flex min-h-11 w-full items-center rounded-[var(--radius-control)] text-start text-[13px] leading-tight font-semibold transition-colors motion-reduce:transition-none ${collapsed ? 'justify-center' : 'gap-3 px-3'} ${active ? 'admin-nav-group bg-surface-secondary text-primary' : 'text-text-secondary hover:bg-surface-secondary/75'}`}
             >
               <Icon size={17} className="shrink-0" aria-hidden="true" />
               {!collapsed && (
@@ -180,6 +199,20 @@ export function AdminShell({
   const palette = useRef<HTMLDialogElement>(null);
   const account = useRef<HTMLDetailsElement>(null);
   const collapsed = useSyncExternalStore(subscribeToSidebar, sidebarCollapsed, () => false);
+  const prefersDark = useSyncExternalStore(subscribeToTheme, darkTheme, () => false);
+  const [themeOverride, setThemeOverride] = useState<boolean>();
+  const dark = themeOverride ?? prefersDark;
+
+  function toggleTheme() {
+    const next = !dark;
+    try {
+      localStorage.setItem('jobsmitra:admin-theme', next ? 'dark' : 'light');
+      window.dispatchEvent(new Event('jobsmitra:admin-theme'));
+    } catch {
+      setThemeOverride(next);
+    }
+  }
+
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
   const current = matchPage(path);
@@ -267,7 +300,10 @@ export function AdminShell({
     'flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-text-secondary hover:bg-surface-secondary hover:text-primary';
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div
+      className="admin-workspace min-h-dvh bg-background text-text-primary"
+      data-theme={dark ? 'dark' : 'light'}
+    >
       <a
         href="#admin-main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:p-3 focus:text-surface"
@@ -275,14 +311,19 @@ export function AdminShell({
         Skip to main content
       </a>
       <aside
-        className={`fixed inset-y-0 start-0 z-20 hidden flex-col border-e border-border bg-surface motion-safe:transition-[width] md:flex ${collapsed ? 'w-[72px]' : 'w-[248px]'}`}
+        className={`admin-rail fixed inset-y-3 start-3 z-20 hidden flex-col rounded-[1.3rem] border border-border bg-surface motion-safe:transition-[width] md:flex ${collapsed ? 'w-[72px]' : 'w-[228px]'}`}
       >
         <div
           className={`flex h-17 shrink-0 items-center border-b border-border ${collapsed ? 'justify-center' : 'px-5'}`}
         >
           <Brand collapsed={collapsed} />
         </div>
-        <Navigation path={path} permissions={permissions} collapsed={collapsed} />
+        <Navigation
+          path={path}
+          permissions={permissions}
+          superAdmin={Boolean(user.super_admin)}
+          collapsed={collapsed}
+        />
         {!collapsed && (
           <Link
             href="/admin/system/health"
@@ -299,7 +340,7 @@ export function AdminShell({
         ref={mobileMenu}
         aria-label="Admin navigation"
         onClose={() => menuTrigger.current?.focus()}
-        className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-dvh w-[min(280px,100%)] max-w-full border-e border-border bg-surface open:flex open:flex-col md:hidden"
+        className="admin-rail fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-dvh w-[min(280px,100%)] max-w-full border-e border-border bg-surface open:flex open:flex-col md:hidden"
       >
         <div className="flex h-17 shrink-0 items-center justify-between border-b border-border px-4">
           <Brand />
@@ -315,14 +356,15 @@ export function AdminShell({
         <Navigation
           path={path}
           permissions={permissions}
+          superAdmin={Boolean(user.super_admin)}
           onNavigate={() => mobileMenu.current?.close()}
         />
       </dialog>
 
       <div
-        className={`min-w-0 motion-safe:transition-[margin-inline-start] ${collapsed ? 'md:ms-[72px]' : 'md:ms-[248px]'}`}
+        className={`min-w-0 motion-safe:transition-[margin-inline-start] ${collapsed ? 'md:ms-[84px]' : 'md:ms-[240px]'}`}
       >
-        <header className="sticky top-0 z-10 flex h-17 min-w-0 items-center gap-1.5 border-b border-border bg-surface px-2 sm:gap-3 sm:px-5">
+        <header className="admin-topbar sticky top-0 z-10 flex h-16 min-w-0 items-center gap-1.5 border-b border-border px-2 sm:gap-3 sm:px-5 md:mx-4 md:rounded-b-2xl md:border-x">
           <button
             ref={menuTrigger}
             type="button"
@@ -380,6 +422,15 @@ export function AdminShell({
               <kbd className="hidden items-center gap-0.5 rounded border border-border bg-surface px-1.5 py-0.5 font-sans text-xs xl:flex">
                 <Command size={11} />K
               </kbd>
+            </button>
+            <button
+              type="button"
+              className={buttonClass}
+              aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+              onClick={toggleTheme}
+            >
+              {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             </button>
             <HeaderHealth className={buttonClass} />
             <Link
@@ -459,7 +510,12 @@ export function AdminShell({
           {children}
         </main>
       </div>
-      <CommandPalette dialog={palette} trigger={commandTrigger} permissions={permissions} />
+      <CommandPalette
+        dialog={palette}
+        trigger={commandTrigger}
+        permissions={permissions}
+        superAdmin={Boolean(user.super_admin)}
+      />
     </div>
   );
 }

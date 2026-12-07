@@ -737,7 +737,17 @@ function SourceDetails({
         <OperationalHistory id={source.id} section={section} />
       )}
       {section === 'discoveries' && (
-        <SourceDiscoveries id={source.id} canImport={source.slug === 'ojas' && can('configure')} />
+        <SourceDiscoveries
+          id={source.id}
+          canImport={source.slug === 'ojas' && can('configure')}
+          canExtract={
+            ['freejobalert', 'maru-gujarat'].includes(source.slug) &&
+            ['recruitments.update', 'admin.settings'].some((permission) =>
+              permissions.includes(permission),
+            )
+          }
+          endpoints={source.endpoints ?? []}
+        />
       )}
       {section === 'statistics' && <Statistics id={source.id} />}
     </div>

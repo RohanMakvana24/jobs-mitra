@@ -11,10 +11,12 @@ export function CommandPalette({
   dialog,
   trigger,
   permissions,
+  superAdmin,
 }: {
   dialog: RefObject<HTMLDialogElement | null>;
   trigger: RefObject<HTMLButtonElement | null>;
   permissions: string[];
+  superAdmin: boolean;
 }) {
   const [query, setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -29,7 +31,7 @@ export function CommandPalette({
   const searchAdministrators = permissions.includes('admin.administrators');
   const destinations = groups.flatMap((group) =>
     group.pages.flatMap((page) =>
-      canView(page, permissions) &&
+      canView(page, permissions, superAdmin) &&
       !page.phase &&
       (page.label + ' ' + group.label).toLowerCase().includes(lower)
         ? [{ ...page, group: group.label, icon: group.icon }]

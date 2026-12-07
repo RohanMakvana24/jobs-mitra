@@ -86,19 +86,21 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Expected deliverables: Adapters, rate limits, monitoring.
 - Testing requirements: Fixture and permission tests.
 - Acceptance criteria: No unauthorized crawling.
-- Implementation status: Not started.
+- Implementation status: Partially implemented.
 
 [Phase 08 implementation and verification](docs/phases/PHASE_08_CRAWLER_DISCOVERY.md)
 
-## Phase 09: 9Router AI Extraction Engine
+## Phase 09: OpenRouter AI Extraction Engine
 
 - Objective: Extract structured proposals via gateway.
 - Scope: Extract structured proposals via gateway; implement only in this phase.
 - Dependencies: 08.
-- Expected deliverables: Gateway client and schemas.
+- Expected deliverables: Secure OpenRouter credentials, free-only routing, durable extraction queue and review proposals.
 - Testing requirements: Mock gateway and validation tests.
 - Acceptance criteria: No direct provider integration.
-- Implementation status: Not started.
+- Implementation status: Implemented locally with mocked OpenRouter. Live credential verification remains open.
+
+[Phase 09 implementation and verification](docs/phases/PHASE_09_OPENROUTER_EXTRACTION.md)
 
 ## Phase 10: Data Verification & Deduplication
 
@@ -108,7 +110,9 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Expected deliverables: Review and deduplication workflows.
 - Testing requirements: Conflict and identity tests.
 - Acceptance criteria: Official evidence controls decisions.
-- Implementation status: Not started.
+- Implementation status: Implemented locally for manual review, scoped matching and draft update linking.
+
+[Phase 10 implementation and verification](docs/phases/PHASE_10_VERIFICATION_AND_DEDUPLICATION.md)
 
 ## Phase 11: Automatic Publishing & Historical Backfill
 
@@ -118,7 +122,9 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Expected deliverables: Transactional ingestion and backfill.
 - Testing requirements: Idempotency and outbox tests.
 - Acceptance criteria: History preserved.
-- Implementation status: Not started.
+- Implementation status: Verified publishing and stored-notice backfill implemented. Remote archival ingestion remains open.
+
+[Phase 11 implementation and verification](docs/phases/PHASE_11_PUBLISHING_AND_BACKFILL.md)
 
 ## Phase 12: Examination & Resource Management
 
@@ -128,7 +134,9 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Expected deliverables: Resource and exam workflows.
 - Testing requirements: Revision and attachment tests.
 - Acceptance criteria: Independent historical resources supported.
-- Implementation status: Not started.
+- Implementation status: Versioned exam resources and the historical archive implemented locally.
+
+[Phase 12 implementation and verification](docs/phases/PHASE_12_EXAM_RESOURCES.md)
 
 ## Phase 13: Blogs & Advanced CMS
 
@@ -138,7 +146,9 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Expected deliverables: CMS and scheduling.
 - Testing requirements: Publishing and SEO tests.
 - Acceptance criteria: Editorial workflow verified.
-- Implementation status: Not started.
+- Implementation status: Editorial workflows and public blogs implemented locally. Media uploads remain open.
+
+[Phase 13 implementation and verification](docs/phases/PHASE_13_BLOGS_AND_CMS.md)
 
 ## Phase 14: Trending Jobs & Live Updates Engine
 
@@ -148,7 +158,9 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Expected deliverables: Metrics and scoring.
 - Testing requirements: Deduplication and ranking tests.
 - Acceptance criteria: Configurable scores verified.
-- Implementation status: Not started.
+- Implementation status: Trending rankings, upcoming jobs and a verified update feed implemented locally.
+
+[Phase 14 implementation and verification](docs/phases/PHASE_14_TRENDING_AND_LIVE_UPDATES.md)
 
 ## Phase 15: Student Profile & Eligibility Engine
 
@@ -158,7 +170,9 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Expected deliverables: Profiles and rule engine.
 - Testing requirements: Eligibility and uncertainty tests.
 - Acceptance criteria: No false eligibility guarantees.
-- Implementation status: Not started.
+- Implementation status: Student profiles and conservative post eligibility checks implemented locally.
+
+[Phase 15 implementation and verification](docs/phases/PHASE_15_STUDENT_PROFILE_AND_ELIGIBILITY.md)
 
 ## Phase 16: Premium Student Dashboard & Smart Alerts
 
@@ -168,7 +182,9 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Expected deliverables: Dashboard and alert flows.
 - Testing requirements: Notification retry and UI tests.
 - Acceptance criteria: Preferences and dedupe work.
-- Implementation status: Not started.
+- Implementation status: Student dashboard and opted-in alerts implemented locally. Production email delivery remains unverified.
+
+[Phase 16 implementation and verification](docs/phases/PHASE_16_STUDENT_DASHBOARD_AND_ALERTS.md)
 
 ## Phase 17: Premium Public Website & Advanced SEO
 
@@ -178,7 +194,9 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Expected deliverables: Public pages and SEO.
 - Testing requirements: Accessibility, canonical and schema tests.
 - Acceptance criteria: Permanent pages and valid SEO.
-- Implementation status: Not started.
+- Implementation status: Public search, archive and SEO implemented locally. Production indexing remains unverified.
+
+[Phase 17 implementation and verification](docs/phases/PHASE_17_PUBLIC_WEBSITE_AND_SEO.md)
 
 ## Phase 18: Testing & Production Deployment
 
@@ -188,5 +206,6 @@ Exactly 18 owner-approved phases. Statuses describe actual implementation.
 - Expected deliverables: Security, load tests and deployment.
 - Testing requirements: End-to-end and operational tests.
 - Acceptance criteria: Production gates met.
-- Implementation status: Not started.
+- Implementation status: Local release tooling and acceptance checks are in place. Live VPS deployment is pending.
 
+[Phase 18 implementation and verification](docs/phases/PHASE_18_TESTING_AND_PRODUCTION_DEPLOYMENT.md)

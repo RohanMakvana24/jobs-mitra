@@ -173,3 +173,123 @@ dialog::backdrop {
     animation: none;
   }
 }
+
+/* Workspace tokens are scoped to the admin UI. */
+.admin-workspace {
+  --color-primary: #121212;
+  --color-primary-hover: #292929;
+  --color-background: #efefed;
+  --admin-metric-muted: #e2e2de;
+  --admin-metric-shaded: #d2d2cd;
+  --color-surface-secondary: #e4e4e1;
+  --color-border: #d7d7d3;
+  --color-logo: #121212;
+  --color-text-primary: #121212;
+  --color-text-secondary: #4f4f4c;
+  --color-text-muted: #636360;
+  --color-input: #787874;
+  --color-ring: #555552;
+  --color-card: var(--color-surface);
+  --color-primary-foreground: var(--color-surface);
+  --color-secondary: var(--color-surface-secondary);
+  --color-secondary-foreground: var(--color-text-primary);
+  --color-disabled: var(--color-surface-secondary);
+  --color-accent: var(--color-surface-secondary);
+  --color-neutral: var(--color-text-secondary);
+  --color-neutral-surface: var(--color-surface-secondary);
+  --radius-panel: 1.125rem;
+  --shadow-panel: 0 1px 3px rgb(0 0 0 / 5%);
+}
+
+.admin-workspace[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary: #ededeb;
+  --color-primary-hover: #fff;
+  --color-background: #0b0b0b;
+  --admin-metric-muted: #252525;
+  --admin-metric-shaded: #2e2e2e;
+  --color-surface: #1a1a1a;
+  --color-surface-secondary: #292929;
+  --color-border: #404040;
+  --color-logo: #fff;
+  --color-text-primary: #ededeb;
+  --color-text-secondary: #c7c7c3;
+  --color-text-muted: #a9a9a5;
+  --color-input: #777773;
+  --color-ring: #ededeb;
+  --color-destructive: #fca5a5;
+  --color-error: #fecaca;
+  --color-error-surface: #4c232c;
+  --color-success: #b4f2cd;
+  --color-success-surface: #203d32;
+  --color-warning: #f9d693;
+  --color-warning-surface: #493719;
+  --color-information: #c5d7ff;
+  --color-information-surface: #243953;
+  --color-upcoming: #dbccff;
+  --color-upcoming-surface: #392951;
+  --shadow-panel: none;
+  --shadow-overlay: 0 16px 48px rgb(0 0 0 / 35%);
+}
+
+.admin-rail,
+.admin-volume {
+  color-scheme: dark;
+  --color-surface: #121212;
+  --color-background: #1c1c1c;
+  --color-surface-secondary: #292929;
+  --color-border: #3c3c3c;
+  --color-text-primary: #f6f6f4;
+  --color-text-secondary: #e0e0dc;
+  --color-text-muted: #b6b6b2;
+  --color-logo: #fff;
+  --color-primary: #f6f6f4;
+  --color-card: var(--color-surface);
+  --color-ring: #ededeb;
+  color: var(--color-text-primary);
+}
+
+.admin-rail .admin-nav-current {
+  box-shadow: inset 2px 0 var(--color-primary);
+}
+
+.admin-topbar {
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.admin-workspace .jm-destructive {
+  background: #a82b38;
+  color: #fff;
+}
+
+.admin-metrics > :nth-child(4n + 3) {
+  background: var(--admin-metric-muted);
+}
+
+.admin-metrics > :nth-child(4n + 4) {
+  background: var(--admin-metric-shaded);
+}
+
+.auth-entry {
+  background:
+    radial-gradient(ellipse at 50% 38%, rgb(255 255 255 / 80%), transparent 67%),
+    var(--color-background);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-reveal {
+    animation: auth-reveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes auth-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

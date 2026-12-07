@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\CrawlInspectorController;
 use App\Http\Controllers\Api\V1\Admin\SourceController;
 use App\Http\Controllers\Api\V1\Admin\SourceDiagnosticsController;
 use App\Http\Controllers\Api\V1\Admin\SourceDiscoveryController;
@@ -35,6 +36,8 @@ Route::prefix('sources')->group(function () {
         Route::post('/restore-revision', [SourceController::class, 'restore'])->middleware('admin.permission:sources.restore-config');
         Route::get('/discoveries', [SourceDiscoveryController::class, 'index'])->middleware('admin.permission:sources.view');
         Route::post('/discoveries', [SourceDiscoveryController::class, 'store'])->middleware('admin.permission:sources.configure');
+        Route::post('/crawl', [CrawlInspectorController::class, 'enqueue'])
+            ->middleware(['admin.permission:sources.activate', 'throttle:6,1,manual-crawl']);
         Route::get('/crawl-history', [SourceController::class, 'runs'])->middleware('admin.permission:sources.view');
         Route::get('/errors', [SourceController::class, 'errors'])->middleware('admin.permission:sources.view');
         Route::get('/statistics', [SourceController::class, 'statistics'])->middleware('admin.permission:sources.view');

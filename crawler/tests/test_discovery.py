@@ -111,3 +111,38 @@ def test_retry_after_is_bounded_and_invalid_values_are_ignored():
     assert retry_delay("120") == 120
     assert retry_delay("9999999") == 86400
     assert retry_delay("bad") is None
+
+
+def test_freejobalert_rss_keeps_only_recognized_gujarat_recruiters():
+    mixed_feed = b"""<rss><channel>
+      <item><title>GPSC Engineer Recruitment</title><link>/articles/gpsc#notice</link>
+        <description>The Gujarat Public Service Commission (GPSC) invites applications.</description></item>
+      <item><title>GPSC Engineer Recruitment</title><link>/articles/gpsc</link>
+        <description>Gujarat Public Service Commission (GPSC) invites applications.</description></item>
+      <item><title>Gujarat Metro Rail Corporation Recruitment</title><link>/articles/gmrc</link></item>
+      <item><title>SAIL Bokaro Recruitment</title><link>/articles/bokaro</link></item>
+      <item><title>GPSCExam Recruitment</title><link>/articles/ambiguous</link></item>
+      <item><title>GPSC Recruitment</title><link>/articles/goa</link>
+        <description>Goa Public Service Commission has announced vacancies.</description></item>
+      <item><title>Government Recruitment in Gujarat</title><link>/articles/unknown</link></item>
+    </channel></rss>"""
+    host = "www.freejobalert.com"
+    items = discover("rss", mixed_feed, f"https://{host}/feed/", {host}, {})
+    assert [item.url for item in items] == [
+        f"https://{host}/articles/gpsc",
+        f"https://{host}/articles/gmrc",
+    ]
+
+    other_host = "example.org"
+    items = discover("rss", mixed_feed, f"https://{other_host}/feed/", {other_host}, {})
+    assert len(items) == 6
+
+    items = discover(
+        "rss",
+        mixed_feed,
+        f"https://{host}/redirected-rss",
+        {host},
+        {},
+        source_url=f"https://{host}/feed/",
+    )
+    assert len(items) == 2

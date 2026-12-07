@@ -13,22 +13,34 @@ class SourceDiscoveryController extends ManagementController
 {
     private const LISTING = 'https://ojas.gujarat.gov.in/AdvtList.aspx?type=lCxUjNjnTp8%3D';
 
-    public function index(int $id)
+    public function index(Request $request, int $id)
     {
         abort_unless(DB::table('sources')->where('id', $id)->exists(), 404);
+        $filters = $request->validate(['endpoint' => 'sometimes|integer|min:1']);
         $page = DB::table('discovered_items as item')->where('item.source_id', $id)
+            ->when(isset($filters['endpoint']), fn ($query) => $query->whereExists(fn ($endpoint) => $endpoint
+                ->selectRaw('1')->from('discovered_item_endpoints as link')
+                ->whereColumn('link.discovered_item_id', 'item.id')
+                ->where('link.source_endpoint_id', $filters['endpoint'])))
             ->leftJoin('source_snapshots as snapshot', function ($join) {
                 $join->on('snapshot.discovered_item_id', '=', 'item.id')
                     ->on('snapshot.content_fingerprint', '=', 'item.content_fingerprint');
             })->latest('item.updated_at')->orderByDesc('item.id')
             ->paginate(20, ['item.id', 'item.url', 'item.discovery_title', 'item.discovery_kind', 'snapshot.discovery_metadata']);
 
-        return $this->paginated($page->through(function ($row) {
+        $categories = DB::table('discovered_item_endpoints as link')
+            ->join('source_endpoints as endpoint', 'endpoint.id', '=', 'link.source_endpoint_id')
+            ->whereIn('link.discovered_item_id', $page->getCollection()->pluck('id'))
+            ->orderBy('endpoint.name')->get(['link.discovered_item_id', 'endpoint.name'])
+            ->groupBy('discovered_item_id');
+
+        return $this->paginated($page->through(function ($row) use ($categories) {
             $metadata = json_decode($row->discovery_metadata ?? '{}', true);
 
             return [
                 'id' => $row->id, 'url' => $row->url, 'title' => $row->discovery_title,
                 'kind' => $row->discovery_kind, 'department' => $metadata['department'] ?? null,
+                'categories' => ($categories[$row->id] ?? collect())->pluck('name')->filter()->values()->all(),
                 'advertisement_number' => $metadata['advertisement_number'] ?? null,
                 'deadline' => $metadata['deadline'] ?? null, 'fees' => $metadata['fees'] ?? null,
             ];

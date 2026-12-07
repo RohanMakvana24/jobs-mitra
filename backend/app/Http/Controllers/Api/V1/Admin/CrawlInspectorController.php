@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Support\Crawler\WorkerQueue;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,6 +12,17 @@ use Illuminate\Validation\Rule;
 class CrawlInspectorController extends ManagementController
 {
     private const STATUSES = ['pending', 'queued', 'running', 'processing', 'completed', 'success', 'successful', 'failed', 'retry', 'retrying', 'cancelled', 'dead_letter'];
+
+    public function enqueue(Request $request, int $id, WorkerQueue $queue): JsonResponse
+    {
+        if (! config('crawler_worker.execution_enabled')) {
+            return response()->json(['success' => false, 'message' => 'Crawler execution is disabled.'], 409);
+        }
+
+        $runs = $queue->enqueueDue($id, $request->user()->id);
+
+        return $this->result(['queued' => count($runs), 'run_ids' => $runs], $runs === [] ? 200 : 202);
+    }
 
     public function overview(): JsonResponse
     {

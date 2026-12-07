@@ -5,6 +5,8 @@ import { Alert, Button, Card, Field, Input } from '@/components/ui';
 import { TableViewport } from '@/components/data-table';
 import { LoadState } from '../management-ui';
 import { adminRequest, useAdminData } from '../requests';
+import type { Endpoint } from './source-data';
+import { RegistryLink } from './ui';
 
 type Discovery = {
   id: number;
@@ -14,12 +16,26 @@ type Discovery = {
   advertisement_number: string | null;
   deadline: string | null;
   fees: string | null;
+  categories: string[];
 };
 
-export function SourceDiscoveries({ id, canImport }: { id: number; canImport: boolean }) {
+export function SourceDiscoveries({
+  id,
+  canImport,
+  canExtract,
+  endpoints,
+}: {
+  id: number;
+  canImport: boolean;
+  canExtract: boolean;
+  endpoints: Endpoint[];
+}) {
   const endpoint = `admin/sources/${id}/discoveries`;
   const [page, setPage] = useState(1);
-  const data = useAdminData<Discovery[]>(endpoint + '?page=' + page);
+  const [category, setCategory] = useState('');
+  const filters = new URLSearchParams({ page: String(page) });
+  if (category) filters.set('endpoint', category);
+  const data = useAdminData<Discovery[]>(endpoint + '?' + filters.toString());
   const [markup, setMarkup] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -97,21 +113,50 @@ export function SourceDiscoveries({ id, canImport }: { id: number; canImport: bo
       )}
       <Card className="space-y-3">
         <h2 className="text-lg font-semibold">Discovered items</h2>
+        {endpoints.length > 1 && (
+          <Field id="discovery-category" label="Category">
+            <select
+              id="discovery-category"
+              className="jm-control max-w-xs"
+              value={category}
+              onChange={(event) => {
+                setCategory(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All categories</option>
+              {endpoints.map((feed) => (
+                <option key={feed.id} value={feed.id}>
+                  {feed.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
         {!data.result ? (
           <LoadState {...data} />
         ) : data.result.data.length === 0 ? (
-          <p className="text-sm text-text-secondary">No items have been stored for this source.</p>
+          <p className="text-sm text-text-secondary">
+            {category ? 'No items in this category.' : 'No items have been stored for this source.'}
+          </p>
         ) : (
           <TableViewport caption="Discovered items">
             <thead>
               <tr>
-                {['Advertisement no.', 'Title', 'Department', 'Deadline', 'Fees', 'Origin'].map(
-                  (label) => (
-                    <th key={label} scope="col" className="px-3 py-2 text-start">
-                      {label}
-                    </th>
-                  ),
-                )}
+                {[
+                  'Advertisement no.',
+                  'Title',
+                  'Department',
+                  'Deadline',
+                  'Fees',
+                  'Origin',
+                  ...(endpoints.length > 1 ? ['Categories'] : []),
+                  ...(canExtract ? ['Extraction'] : []),
+                ].map((label) => (
+                  <th key={label} scope="col" className="px-3 py-2 text-start">
+                    {label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -124,11 +169,21 @@ export function SourceDiscoveries({ id, canImport }: { id: number; canImport: bo
                     row.deadline,
                     row.fees,
                     row.kind === 'manual_capture' ? 'Manual capture' : 'Crawler',
+                    ...(endpoints.length > 1 ? [row.categories.join(', ')] : []),
                   ].map((value, index) => (
                     <td key={index} className="px-3 py-2">
                       {value || '—'}
                     </td>
                   ))}
+                  {canExtract && (
+                    <td className="min-w-40 px-3 py-2">
+                      {row.kind === 'page' ? (
+                        <QueueExtraction id={row.id} title={row.title} />
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -150,6 +205,47 @@ export function SourceDiscoveries({ id, canImport }: { id: number; canImport: bo
           </div>
         )}
       </Card>
+    </div>
+  );
+}
+
+function QueueExtraction({ id, title }: { id: number; title: string }) {
+  const [pending, setPending] = useState(false);
+  const [requested, setRequested] = useState(false);
+  const [error, setError] = useState('');
+
+  async function queue() {
+    setPending(true);
+    setError('');
+    try {
+      await adminRequest('admin/extraction/queue', 'POST', { discovered_item_id: id });
+      setRequested(true);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'The request could not be queued.');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return requested ? (
+    <RegistryLink href="/admin/automation/extraction" secondary>
+      View extraction queue
+    </RegistryLink>
+  ) : (
+    <div className="space-y-2">
+      <Button
+        variant="outline"
+        pending={pending}
+        onClick={queue}
+        aria-label={'Queue extraction for ' + title}
+      >
+        Queue extraction
+      </Button>
+      {error && (
+        <p role="alert" className="text-sm text-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

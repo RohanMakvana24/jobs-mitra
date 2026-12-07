@@ -2,9 +2,9 @@
 
 The Next.js design system uses centralized CSS tokens and reusable components under `frontend/src/components`. Interactive primitives run in client components. Design specifications live under `docs/design`.
 
-Next.js App Router renders public, student, and admin interfaces and calls Laravel REST APIs. Laravel owns MySQL business data, authorization, publishing decisions, and notification records. Python discovers and processes source content and will submit validated proposals to future authenticated internal Laravel APIs. Python never writes Laravel business tables. Redis namespaces for Laravel cache/queues and Python Celery are separate. 9Router is the only AI gateway, disabled by default. No containers.
+Next.js App Router renders public, student, and admin interfaces and calls Laravel REST APIs. Laravel owns MySQL business data, authorization, publishing decisions, and notification records. Python discovers source content and submits bounded public evidence to an authenticated internal Laravel API. Laravel stores extraction attempts and schema-validated review proposals. Python never writes Laravel business tables. Redis namespaces for Laravel cache/queues and Python Celery are separate. OpenRouter is the only AI gateway. Laravel owns credentials and uses free structured-output routing. Extraction is disabled by default. No containers.
 
-Initial production target: Ubuntu 24.04, Nginx, PHP-FPM, MySQL, Redis, PM2 for Next.js and 9Router, systemd for Python workers, Let's Encrypt; 4 GB RAM and 2 vCPU. Limit crawler concurrency and heavy PDF processing, bound queues, rotate logs, monitor disk and memory, and shut workers down gracefully. This is a proposed architecture, not deployed infrastructure.
+Initial production target: Ubuntu 24.04, Nginx, PHP-FPM, MySQL, Redis, PM2 for Next.js, systemd for Python workers, Let's Encrypt; 4 GB RAM and 2 vCPU. Limit crawler concurrency and heavy PDF processing, bound queues, rotate logs, monitor disk and memory, and shut workers down gracefully. This is a proposed architecture, not deployed infrastructure.
 
 All recruitment pages retain permanent public IDs and canonical slugs. MySQL stores UTC and utf8mb4; presentation uses Asia/Kolkata. Laravel migrations define the authoritative schema. Phase 02 adds business data tables; following phases implement business workflows.
 

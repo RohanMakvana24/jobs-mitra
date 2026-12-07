@@ -59,6 +59,7 @@ def run_one(settings: Settings, client: httpx.Client) -> str:
             response.url,
             lease.allowed_domains,
             lease.parser or {},
+            source_url=lease.url,
         )
         result["items"] = [asdict(item) for item in items]
     except FetchFailure as exc:

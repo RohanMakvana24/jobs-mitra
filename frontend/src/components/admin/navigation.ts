@@ -16,7 +16,8 @@ export type AdminPage = {
   path: string;
   label: string;
   phase?: number;
-  permission?: string;
+  permission?: string | string[];
+  requiresSuperAdmin?: boolean;
   description?: string;
 };
 
@@ -50,23 +51,32 @@ export const groups: AdminGroup[] = [
         label,
         permission: 'recruitments.view',
       })),
-      ...future('/admin/recruitments', [['trending', 'Trending Jobs', 14]]),
+      {
+        path: '/admin/recruitments/trending',
+        label: 'Trending Jobs',
+        permission: 'recruitments.view',
+      },
     ],
   },
   {
     label: 'Examination Management',
     icon: CalendarDays,
-    pages: future('/admin/examinations', [
-      ['calendar', 'Exam Calendar', 12],
-      ['stages', 'Examination Stages', 12],
-      ['call-letters', 'Call Letters', 12],
-      ['syllabus', 'Syllabus', 12],
-      ['papers', 'Previous Question Papers', 12],
-      ['answer-keys', 'Answer Keys', 12],
-      ['results', 'Results', 12],
-      ['merit-lists', 'Merit Lists', 12],
-      ['cut-offs', 'Cut-off Marks', 12],
-    ]),
+    pages: [
+      ['calendar', 'Exam Calendar'],
+      ['stages', 'Examination Stages'],
+      ['call-letters', 'Call Letters'],
+      ['syllabus', 'Syllabus'],
+      ['papers', 'Previous Question Papers'],
+      ['answer-keys', 'Answer Keys'],
+      ['results', 'Results'],
+      ['merit-lists', 'Merit Lists'],
+      ['cut-offs', 'Cut-off Marks'],
+      ['study-materials', 'Study Materials'],
+    ].map(([slug, label]) => ({
+      path: '/admin/examinations/' + slug,
+      label,
+      permission: 'recruitments.view',
+    })),
   },
   {
     label: 'Automation Center',
@@ -87,12 +97,24 @@ export const groups: AdminGroup[] = [
       { path: '/admin/automation/crawl-runs', label: 'Crawl Runs', permission: 'sources.view' },
       { path: '/admin/automation/queue', label: 'Processing Queue', permission: 'sources.view' },
       { path: '/admin/automation/failures', label: 'Failed Tasks', permission: 'sources.view' },
+      {
+        path: '/admin/automation/extraction',
+        label: 'AI Extraction',
+        permission: ['recruitments.update', 'admin.settings'],
+      },
+      {
+        path: '/admin/automation/verification',
+        label: 'Data Verification',
+        permission: 'recruitments.verify',
+      },
+      {
+        path: '/admin/automation/duplicates',
+        label: 'Duplicate Detection',
+        permission: 'recruitments.verify',
+      },
       ...future('/admin/automation', [
         ['scheduler', 'Crawl Scheduler', 8],
         ['backfill', 'Historical Backfill', 11],
-        ['extraction', 'AI Extraction', 9],
-        ['verification', 'Data Verification', 10],
-        ['duplicates', 'Duplicate Detection', 10],
         ['publishing', 'Publishing Queue', 11],
       ]),
     ],
@@ -137,12 +159,12 @@ export const groups: AdminGroup[] = [
   {
     label: 'Content Management',
     icon: FileText,
-    pages: future('/admin/content', [
-      ['blogs', 'Blogs', 13],
-      ['categories', 'Blog Categories', 13],
-      ['tags', 'Tags', 13],
-      ['media', 'Media Library', 13],
-    ]),
+    pages: [
+      { path: '/admin/content/blogs', label: 'Blogs', permission: 'content.edit' },
+      { path: '/admin/content/categories', label: 'Blog Categories', permission: 'content.edit' },
+      { path: '/admin/content/tags', label: 'Tags', permission: 'content.edit' },
+      ...future('/admin/content', [['media', 'Media Library', 13]]),
+    ],
   },
   {
     label: 'Notifications',
@@ -157,12 +179,18 @@ export const groups: AdminGroup[] = [
   {
     label: 'Analytics',
     icon: Gauge,
-    pages: future('/admin/analytics', [
-      ['website', 'Website Analytics', 17],
-      ['recruitment', 'Recruitment Analytics', 14],
-      ['trending', 'Trending Analytics', 14],
-      ['sources', 'Source Performance', 14],
-    ]),
+    pages: [
+      {
+        path: '/admin/analytics/trending',
+        label: 'Trending Analytics',
+        permission: 'recruitments.view',
+      },
+      ...future('/admin/analytics', [
+        ['website', 'Website Analytics', 17],
+        ['recruitment', 'Recruitment Analytics', 14],
+        ['sources', 'Source Performance', 14],
+      ]),
+    ],
   },
   {
     label: 'System',
@@ -171,6 +199,12 @@ export const groups: AdminGroup[] = [
       { path: '/admin/settings/general', label: 'General Settings', permission: 'admin.settings' },
       { path: '/admin/settings/seo', label: 'SEO Settings', permission: 'admin.settings' },
       { path: '/admin/settings/features', label: 'Feature Flags', permission: 'admin.settings' },
+      {
+        path: '/admin/settings/openrouter',
+        label: 'OpenRouter Keys',
+        permission: 'admin.settings',
+        requiresSuperAdmin: true,
+      },
       { path: '/admin/system/health', label: 'System Health' },
       { path: '/admin/system/audit-logs', label: 'Audit Logs', permission: 'admin.audit' },
       { path: '/admin/security', label: 'Security Settings' },
@@ -189,6 +223,10 @@ export function matchPage(path: string) {
     .sort((a, b) => b.page.path.length - a.page.path.length)[0];
 }
 
-export function canView(page: AdminPage, permissions: string[]) {
-  return !page.permission || permissions.includes(page.permission);
+export function canView(page: AdminPage, permissions: string[], superAdmin = false) {
+  if (page.requiresSuperAdmin && !superAdmin) return false;
+  if (!page.permission) return true;
+
+  const allowed = Array.isArray(page.permission) ? page.permission : [page.permission];
+  return allowed.some((permission) => permissions.includes(permission));
 }

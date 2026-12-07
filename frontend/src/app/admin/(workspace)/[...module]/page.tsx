@@ -1,3 +1,9 @@
+import { TrendingWorkspace } from '@/features/admin/trending';
+import { BlogEditor } from '@/features/admin/blog-editor';
+import { ExamResourceWorkspace } from '@/features/admin/exam-resources';
+import { VerificationWorkspace } from '@/features/admin/verification';
+import { ExtractionWorkspace } from '@/features/admin/extraction';
+import { OpenRouterSettings } from '@/features/admin/openrouter';
 import { CrawlInspector } from '@/features/admin/crawl-inspector';
 import { RecruitmentWorkspace } from '@/features/admin/recruitment-workspace';
 import type { Metadata } from 'next';
@@ -34,7 +40,14 @@ function validDetail(path: string, base: string) {
   if (base.startsWith('/admin/master-data/') && Object.hasOwn(modules, base.split('/').at(-1)!)) {
     return /^(?:new|\d+(?:\/edit)?)$/.test(path.slice(base.length + 1));
   }
-  if (base === '/admin/automation/crawl-runs') return /^\d+$/.test(path.slice(base.length + 1));
+  if (
+    [
+      '/admin/automation/crawl-runs',
+      '/admin/automation/verification',
+      '/admin/automation/duplicates',
+    ].includes(base)
+  )
+    return /^\d+$/.test(path.slice(base.length + 1));
   if (base === '/admin/automation/sources') {
     return /^(?:new|\d+(?:\/(?:edit|endpoints|parser|schedule|permissions|revisions|crawl-history|discoveries|errors|statistics))?)$/.test(
       path.slice(base.length + 1),
@@ -58,7 +71,7 @@ async function Module({ params }: { params: Params }) {
   if (!entry || (path !== entry.page.path && !validDetail(path, entry.page.path))) notFound();
 
   const { group, page } = entry;
-  if (!canView(page, permissions)) {
+  if (!canView(page, permissions, user.super_admin)) {
     return (
       <Card className="max-w-xl space-y-3">
         <ShieldAlert size={25} className="text-warning" aria-hidden="true" />
@@ -76,10 +89,49 @@ async function Module({ params }: { params: Params }) {
       </Card>
     );
   }
+  if (path === '/admin/settings/openrouter') return <OpenRouterSettings />;
+  if (path === '/admin/automation/extraction')
+    return (
+      <ExtractionWorkspace
+        canBrowseSources={permissions.includes('sources.view')}
+        canVerify={permissions.includes('recruitments.verify')}
+      />
+    );
+  if (route.module[0] === 'automation' && ['verification', 'duplicates'].includes(route.module[1]))
+    return (
+      <VerificationWorkspace
+        key={path}
+        id={route.module[2]}
+        duplicates={route.module[1] === 'duplicates'}
+        canCreate={
+          permissions.includes('recruitments.create') && permissions.includes('recruitments.view')
+        }
+        canDraftUpdate={permissions.includes('recruitments.updates.manage')}
+      />
+    );
+  if (route.module[0] === 'content' && !page.phase)
+    return (
+      <BlogEditor
+        key={path}
+        section={route.module[1]}
+        canPublish={permissions.includes('content.publish')}
+      />
+    );
+  if (route.module[0] === 'examinations')
+    return (
+      <ExamResourceWorkspace
+        key={path}
+        kind={route.module[1]}
+        title={page.label}
+        permissions={permissions}
+      />
+    );
   if (route.module[0] === 'master-data')
     return <MasterPage segments={route.module} permissions={permissions} />;
   if (route.module[1] === 'sources' && route.module[0] === 'automation')
     return <SourcesPage segments={route.module} permissions={permissions} />;
+  if (path === '/admin/recruitments/trending' || path === '/admin/analytics/trending')
+    return <TrendingWorkspace canConfigure={permissions.includes('admin.settings')} />;
   if (route.module[0] === 'recruitments' && !page.phase)
     return <RecruitmentWorkspace view={route.module[1]} permissions={permissions} />;
   if (

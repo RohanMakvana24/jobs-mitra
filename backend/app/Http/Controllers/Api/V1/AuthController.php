@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Support\AdminPrivileges;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
@@ -88,6 +89,7 @@ class AuthController
             'email' => $user->email,
             'email_verified' => $user->hasVerifiedEmail(),
             'admin_access' => $user->canAccessAdmin(),
+            'super_admin' => AdminPrivileges::superAdmin($user),
         ]])->header('Cache-Control', 'no-store');
     }
 

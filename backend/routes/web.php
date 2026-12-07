@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\SystemHealthController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\JobActivityController;
 use App\Http\Middleware\EnforceAccountSessionVersion;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\AuthenticateSession as AuthenticateSanctumSession;
@@ -41,8 +42,17 @@ Route::prefix('api/v1/admin')
         require __DIR__.'/source-management.php';
         require __DIR__.'/admin-recruitment.php';
         require __DIR__.'/crawl-admin.php';
+        require __DIR__.'/openrouter-admin.php';
+        require __DIR__.'/extraction-admin.php';
+        require __DIR__.'/verification-admin.php';
+        require __DIR__.'/exam-resources-admin.php';
+        require __DIR__.'/blog-admin.php';
+        Route::get('/trending/settings', [JobActivityController::class, 'settings'])->middleware('admin.permission:admin.settings');
+        Route::patch('/trending/settings', [JobActivityController::class, 'updateSettings'])
+            ->middleware(['admin.permission:admin.settings', 'throttle:12,1,trending-settings']);
     });
 
 Route::get('/', function () {
     return view('welcome');
 });
+require __DIR__.'/student-profile.php';

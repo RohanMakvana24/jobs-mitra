@@ -7,8 +7,17 @@
 - Phase 05: Implemented locally, with verification and outstanding acceptance checks tracked in the [admin phase report](docs/phases/PHASE_05_ADMIN_PANEL.md).
 - Phase 06: Implemented locally. See the [verification report](docs/phases/PHASE_06_MASTER_DATA_SOURCE_MANAGEMENT.md) for acceptance evidence and remaining work.
 - Phase 07: Partially implemented. See the [recruitment report](docs/phases/PHASE_07_RECRUITMENT_LIFECYCLE.md).
-- Phase 08: Partially implemented. The registry is reduced to a single FreeJobAlert public-RSS source; one live pass stored 100 discovery records and created zero recruitments. See the [crawler discovery report](docs/phases/PHASE_08_CRAWLER_DISCOVERY.md).
-- Phases 09–18: Not started.
+- Phase 08: Partially implemented. The worker filters FreeJobAlert for recognized Gujarat recruiters. The optional Maru Gujarat source adds ten category feeds with shared discovery records. See the [crawler discovery report](docs/phases/PHASE_08_CRAWLER_DISCOVERY.md).
+- Phase 09: OpenRouter key administration and public HTML extraction proposals are implemented locally. Gateway verification uses mocks. See the [Phase 09 report](docs/phases/PHASE_09_OPENROUTER_EXTRACTION.md).
+- Phase 10: Manual proposal verification, scoped identity matching and draft update linking are implemented. See the [Phase 10 report](docs/phases/PHASE_10_VERIFICATION_AND_DEDUPLICATION.md).
+- Phase 11: Verified publishing and checkpointed backfill of stored notices are implemented. Remote archive ingestion and production scheduling remain open. See the [Phase 11 report](docs/phases/PHASE_11_PUBLISHING_AND_BACKFILL.md).
+- Phase 12: Examination stages, versioned resources and public archive are implemented locally. See the [Phase 12 report](docs/phases/PHASE_12_EXAM_RESOURCES.md).
+- Phase 13: Blog drafts, revisions, taxonomy, SEO and scheduled publication are implemented locally. See the [Phase 13 report](docs/phases/PHASE_13_BLOGS_AND_CMS.md).
+- Phase 14: Trending scores, upcoming jobs and verified live updates are implemented locally. See the [Phase 14 report](docs/phases/PHASE_14_TRENDING_AND_LIVE_UPDATES.md).
+- Phase 15: Student profiles, preference matching and conservative post eligibility checks are implemented locally. See the [Phase 15 report](docs/phases/PHASE_15_STUDENT_PROFILE_AND_ELIGIBILITY.md).
+- Phase 16: Student dashboard, application tracker and preference-based alerts implemented locally. See the [Phase 16 report](docs/phases/PHASE_16_STUDENT_DASHBOARD_AND_ALERTS.md).
+- Phase 17: Public recruitment search, historical archive, canonical metadata and sitemaps are implemented locally. See the [Phase 17 report](docs/phases/PHASE_17_PUBLIC_WEBSITE_AND_SEO.md).
+- Phase 18: Local release tooling and acceptance checks are in place. Live VPS deployment and verification are pending. See the [Phase 18 report](docs/phases/PHASE_18_TESTING_AND_PRODUCTION_DEPLOYMENT.md).
 
 Status reflects verified work only. See phase reports for exact results.
 
@@ -23,10 +32,10 @@ Status reflects verified work only. See phase reports for exact results.
 | [05 · Admin panel](docs/phases/PHASE_05_ADMIN_PANEL.md) | The admin workspace and reporting dashboard are implemented locally. | Verify real invitation email delivery and privileged MFA; measure dashboard performance under concurrent load. |
 | [06 · Master data and sources](docs/phases/PHASE_06_MASTER_DATA_SOURCE_MANAGEMENT.md) | Admins can manage master data, source configuration, reviews, and revision history. | Complete the Gujarat district roster and record permission reviews for any source endpoints that require them. |
 | [07 · Recruitment lifecycle](docs/phases/PHASE_07_RECRUITMENT_LIFECYCLE.md) | Basic recruitment drafts, publication controls, and canonical public pages exist. | Complete the admin wizard and editing screens, date and status revisions, structured eligibility and fees, document versioning, field-level provenance, and detailed exam-stage editing. |
-| [08 · Crawler discovery](docs/phases/PHASE_08_CRAWLER_DISCOVERY.md) | FreeJobAlert is the single active source. One live run imported 100 All India RSS entries into admin Discovered Items and created zero recruitments. | Configure and verify Gujarat-only discovery from FreeJobAlert. Verify recurring runs and worker recovery. PDF extraction, content change detection, and deeper source health reporting are still open. |
+| [08 · Crawler discovery](docs/phases/PHASE_08_CRAWLER_DISCOVERY.md) | A live FreeJobAlert fetch returned 5 Gujarat candidates from 100 entries. An isolated MySQL and Redis run verified Celery Beat delivery, repeat-run deduplication, and worker restart recovery after lease expiry. | Continuous production scheduling, PDF extraction, content change detection, and deeper source health reporting remain open. |
 
 ## Gujarat launch gaps
 
-- **Gujarat-only intake:** Switch discovery from the mixed All India feed to Gujarat recruitment listings from FreeJobAlert. Verify that unrelated entries are excluded and repeat runs do not create duplicates.
+- **Gujarat intake coverage:** Monitor for Gujarat recruiters missing from FreeJobAlert's All India feed or excluded by the current issuer filter.
 - **Verified public jobs:** Extract and verify recruitment details such as deadlines and official apply links, then publish them to the public job list. Discovery records do not publish jobs today.
 - **Exam updates on the same job page:** Link timetables, syllabus, call letters, answer keys, and results to the original recruitment when those updates are available. The automated workflow is not implemented yet.

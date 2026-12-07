@@ -181,6 +181,18 @@ function RecruitmentDraft({ onCreate }: { onCreate: (id: string) => void }) {
             <Input id={name} name={name} required={name !== 'title_gu'} />
           </Field>
         ))}
+        <Field id="official-date" label="Official publication date (optional)">
+          <Input id="official-date" name="official_publication_date" type="date" />
+        </Field>
+        <Field id="application-start" label="Application opens (optional)">
+          <Input id="application-start" name="application_start_date" type="date" />
+        </Field>
+        <Field id="application-deadline" label="Application deadline (optional)">
+          <Input id="application-deadline" name="application_deadline" type="date" />
+        </Field>
+        <Field id="official-apply" label="Official application URL (optional)">
+          <Input id="official-apply" name="official_application_url" type="url" maxLength={2048} />
+        </Field>
         <Field id="recruitment-organization" label="Organization">
           <select
             className="jm-control"
@@ -312,7 +324,18 @@ function RecruitmentDetail({
 }
 
 const sections = {
-  posts: { label: 'Posts', fields: [['advertised_vacancies', 'Advertised vacancies', 'number']] },
+  posts: {
+    label: 'Posts',
+    fields: [
+      ['advertised_vacancies', 'Advertised vacancies', 'number'],
+      ['minimum_age', 'Minimum age', 'number'],
+      ['maximum_age', 'Maximum age', 'number'],
+      ['age_cutoff_date', 'Age cutoff date', 'date'],
+      ['experience_months', 'Minimum experience (months)', 'number'],
+      ['minimum_marks', 'Minimum qualification marks (%)', 'number'],
+      ['additional_requirements', 'Other official requirements', 'text'],
+    ],
+  },
   dates: {
     label: 'Important dates',
     fields: [
@@ -345,6 +368,15 @@ function RecruitmentSections({
   const list = useAdminData<Child[]>(endpoint + '/' + id + '/' + section);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const qualifications = useAdminData<{ id: number; name_en: string }[]>(
+    'admin/master-data/qualifications?active=1',
+  );
+  const categories = useAdminData<{ id: number; name_en: string }[]>(
+    'admin/master-data/job-categories?active=1',
+  );
+  const districts = useAdminData<{ id: number; name_en: string }[]>(
+    'admin/master-data/districts?active=1',
+  );
   const config = sections[section];
   const canAdd =
     permissions.includes('recruitments.' + section + '.manage') &&
@@ -439,6 +471,36 @@ function RecruitmentSections({
           <Field id="child-title" label="Title">
             <Input id="child-title" name="title" required />
           </Field>
+          {section === 'posts' && (
+            <Field id="post-qualification" label="Required qualification (optional)">
+              <select id="post-qualification" name="qualification_id" className="jm-control w-full">
+                <option value="">Unspecified</option>
+                {qualifications.result?.data.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name_en}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+          {section === 'posts' &&
+            (
+              [
+                ['job_category_id', 'Job category (optional)', categories.result?.data],
+                ['district_id', 'Job district (optional)', districts.result?.data],
+              ] as const
+            ).map(([name, label, options]) => (
+              <Field id={name} label={label} key={name}>
+                <select id={name} name={name} className="jm-control w-full">
+                  <option value="">Unspecified</option>
+                  {options?.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name_en}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            ))}
           {config.fields.map(([name, label, type]) => (
             <Field id={name} key={name} label={label}>
               <Input id={name} name={name} type={type} required={name.endsWith('_type')} />

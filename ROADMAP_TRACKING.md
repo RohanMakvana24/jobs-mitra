@@ -6,7 +6,7 @@ This tracker records the statuses supplied by the project owner. Implementation 
 
 Jobs Mitra is a Gujarat recruitment platform for discovering job notices, verifying them against official sources, and giving students one permanent page per recruitment. That page is designed to keep the full history of application dates, exam notices, call letters, results, and later corrections. The project also plans an exam resource library, eligibility matching, watchlists, and alerts. [Project requirements](PROJECT_REQUIREMENTS.md)
 
-Next.js serves the Admin, student, and public interfaces. Laravel manages permissions, MySQL records, and publishing. Python and Celery discover source updates, with Redis supporting worker queues. The planned AI extraction and classification use self-hosted 9Router. [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md)
+Next.js serves the Admin, student, and public interfaces. Laravel manages permissions, MySQL records, and publishing. Python and Celery discover source updates, with Redis supporting worker queues. The planned AI extraction and classification use OpenRouter free routing. [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md)
 
 ## Current position · 4 December 2026
 
@@ -60,11 +60,11 @@ This section records the owner-requested direction for future work. Phase 08 is 
 
 ### Phase 09A · AI gateway and account configuration
 
-- Use the existing self-hosted 9Router as the sole AI gateway. Configure service credentials and account access through the gateway, with secrets kept server-side. Verify startup and credential rotation with test credentials.
+- Use OpenRouter as the sole AI gateway. Store encrypted credentials server-side and allow a super administrator to manage up to five authorized keys. Verify startup and credential rotation with test credentials.
 
 ### Phase 09B · Model routing and fallback
 
-- Route extraction or classification requests through 9Router with bounded timeouts, retries, and fallback. Verify recovery from a timeout or unavailable model without duplicate processing or direct provider calls.
+- Route extraction or classification requests through OpenRouter with bounded timeouts, retries, and fallback. Verify recovery from a timeout or unavailable model without duplicate processing or direct provider calls.
 
 ### Phase 09C · Recruitment data extraction
 

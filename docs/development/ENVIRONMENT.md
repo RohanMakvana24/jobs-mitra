@@ -25,7 +25,9 @@ Copy each `.env.example` to a local ignored `.env`. Never commit secrets.
 | `QUEUE_CONNECTION`, `REDIS_QUEUE` | Laravel queue backend and namespace |
 | `SESSION_DRIVER`, `SESSION_LIFETIME` | Session storage and lifetime |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated browser origin allowlist |
-| `INTERNAL_API_KEY` | Reserved for later authenticated crawler ingestion; do not set in frontend |
+| `INTERNAL_API_KEY` | Reserved server-only credential |
+| `CRAWLER_WORKER_TOKEN` | Dedicated internal API bearer credential, shared with the crawler |
+| `OPENROUTER_EXECUTION_ENABLED`, `OPENROUTER_DETAIL_SOURCES` | Extraction worker gate and exact approved source slugs for public HTML retrieval |
 | `MAIL_MAILER`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Logged development mail and sender |
 
 ## Crawler
@@ -33,10 +35,9 @@ Copy each `.env.example` to a local ignored `.env`. Never commit secrets.
 | Variable | Purpose |
 |---|---|
 | `APP_NAME`, `APP_ENV`, `LOG_LEVEL` | Service identity, environment and log level |
-| `LARAVEL_API_URL`, `LARAVEL_INTERNAL_API_KEY` | Laravel API base and reserved future internal credential |
+| `LARAVEL_API_URL`, `LARAVEL_INTERNAL_API_KEY` | Laravel API base and dedicated worker credential |
 | `REDIS_URL`, `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND` | Diagnostics, broker and result Redis connections; separate numbered databases |
-| `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | 9Router only; API key and Combo alias |
-| `AI_TIMEOUT`, `AI_MAX_RETRIES`, `AI_ENABLED` | Gateway timeout, retry bound, disabled default |
+| `EXTRACTION_ENABLED` | Enables the extraction poll in Celery Beat, disabled by default |
 | `CRAWLER_ENABLED`, `CRAWLER_CONCURRENCY`, `CRAWLER_REQUEST_TIMEOUT`, `CRAWLER_MAX_RETRIES`, `CRAWLER_USER_AGENT` | Disabled crawler, safe concurrency and HTTP defaults |
 
-No source is enabled for real crawling in either phase. Production must replace all local URLs and configure credentials through protected environment files.
+OpenRouter keys are managed in the admin workspace and encrypted by Laravel. Python only receives the internal worker credential. Production uses its own protected environment files and source approvals.

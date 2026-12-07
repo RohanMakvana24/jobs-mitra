@@ -1,0 +1,16 @@
+[Unit]
+Description=JobsMitra Laravel scheduled tasks
+After=network-online.target redis-server.service mysql.service
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/srv/jobsmitra/current/backend
+ExecStart=/usr/bin/php artisan schedule:run --no-interaction
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/jobsmitra/shared/storage

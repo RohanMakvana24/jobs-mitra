@@ -1,0 +1,23 @@
+[Unit]
+Description=JobsMitra Celery Beat scheduler
+After=network-online.target redis-server.service jobsmitra-worker.service
+Wants=network-online.target jobsmitra-worker.service
+
+[Service]
+Type=simple
+User=jobsmitra
+Group=jobsmitra
+StateDirectory=jobsmitra-beat
+WorkingDirectory=/srv/jobsmitra/current/crawler
+EnvironmentFile=/etc/jobsmitra/crawler.env
+ExecStart=/srv/jobsmitra/current/crawler/.venv/bin/celery -A jobsmitra_crawler.tasks.celery_app:app beat --loglevel=INFO --schedule=/var/lib/jobsmitra-beat/schedule
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -4,12 +4,36 @@ namespace Tests\Feature;
 
 use App\Support\Crawler\PublicRss;
 use Database\Seeders\FreeJobAlertRssSeeder;
+use Database\Seeders\MaruGujaratRssSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class FreeJobAlertRssSeederTest extends TestCase
 {
+    public function test_maru_gujarat_provisions_one_source_with_distinct_category_feeds(): void
+    {
+        config([
+            'database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:',
+            'crawler_worker.public_rss_urls' => [MaruGujaratRssSeeder::feedUrl('gpsc')],
+        ]);
+        Artisan::call('migrate');
+        $this->seed(MaruGujaratRssSeeder::class);
+        $this->seed(MaruGujaratRssSeeder::class);
+
+        $this->assertDatabaseCount('sources', 1);
+        $this->assertDatabaseCount('source_crawl_configs', 1);
+        $this->assertDatabaseCount('source_endpoints', 10);
+        $this->assertDatabaseHas('sources', ['slug' => 'maru-gujarat', 'is_enabled' => true]);
+        $this->assertDatabaseHas('source_endpoints', [
+            'name' => 'Gujarat Police',
+            'url' => 'https://www.marugujarat.in/category/gujarat-police/feed/',
+            'parser_adapter' => 'rss',
+            'interval_minutes' => 60,
+        ]);
+        $this->assertFalse(PublicRss::eligible(MaruGujaratRssSeeder::feedUrl('gpssb'), 'rss', null, 60));
+    }
+
     public function test_it_configures_and_enables_one_idempotent_rss_source(): void
     {
         config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:',

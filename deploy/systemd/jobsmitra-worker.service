@@ -1,0 +1,23 @@
+[Unit]
+Description=JobsMitra Celery worker
+After=network-online.target redis-server.service nginx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jobsmitra
+Group=jobsmitra
+WorkingDirectory=/srv/jobsmitra/current/crawler
+EnvironmentFile=/etc/jobsmitra/crawler.env
+ExecStart=/srv/jobsmitra/current/crawler/.venv/bin/celery -A jobsmitra_crawler.tasks.celery_app:app worker --concurrency=1 --loglevel=INFO
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=180
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

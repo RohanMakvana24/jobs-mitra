@@ -1,0 +1,9 @@
+# Phase 17 · Public website and SEO
+
+The public homepage links to recruitment search, the archive, job activity, exam resources and blogs. Recruitment search accepts English and Gujarati titles, advertisement references and organization names. Filters cover year, department, qualification, category and district. Combined post filters match a single advertised post. The archive retains published verified jobs that are archived, closed, cancelled, completed or past their application deadline.
+
+Recruitment details preserve the canonical slug and redirect previous slugs. Public metadata includes canonical URLs, Open Graph and breadcrumbs. Filtered search variants are excluded from indexing. Set `NEXT_PUBLIC_SITE_URL` to the public origin before deployment. The sitemap index lists a static page sitemap and separate paginated job and blog sitemaps. Published notices and blog revisions update public modification timestamps. Private workspace paths are excluded by `robots.txt` and continue to require authentication.
+
+JobPosting markup is limited to a single advertised post with an employer, district and state, description, official posting date and evidence, an application link, and a current application window. Incomplete, multi-post, expired, archived, cancelled and postponed records keep their regular public details and omit JobPosting markup. This follows the [Google Search Central job posting guidance](https://developers.google.com/search/docs/appearance/structured-data/job-posting).
+
+Isolated fixtures verify Gujarati search, combined filters, canonical redirects, sitemap exclusion of hidden jobs, and expiry of structured data while the historical URL remains readable. The XML sitemap index, static sitemap and robots directives were checked locally. Search Console indexing and production crawl behavior remain unverified.
